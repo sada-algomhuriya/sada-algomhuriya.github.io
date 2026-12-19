@@ -28,6 +28,9 @@ TZ = datetime.timezone(datetime.timedelta(hours=2))
 MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
 AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
+def to_ar_digits(t):
+    return re.sub(r"[0-9]", lambda m: "٠١٢٣٤٥٦٧٨٩"[int(m.group())], t)
+
 def ar_date(dt):
     return f"{dt.day} {MONTHS[dt.month-1]} {dt.year}".translate(AR)
 
@@ -86,6 +89,7 @@ def main():
     ap.add_argument("--image", default="", help="صورة جاهزة (مسار) بدل صورة الغلاف المولدة")
     ap.add_argument("--no-push", action="store_true", help="بناء محلي فقط بدون نشر")
     ap.add_argument("--rebuild", action="store_true", help="أعد بناء الموقع فقط")
+    ap.add_argument("--keep-digits", action="store_true", help="لا تحول الأرقام إلى أرقام عربية")
     a = ap.parse_args()
 
     if a.rebuild:
@@ -126,20 +130,28 @@ def main():
             sources.append({"title": s.strip(), "url": s.strip()})
 
     COVERS.mkdir(parents=True, exist_ok=True)
+    (ROOT / "assets" / "og").mkdir(parents=True, exist_ok=True)
+    title_ar = a.title.strip()
+    if not a.keep_digits:
+        title_ar = to_ar_digits(title_ar)
     if a.image:
         ext = Path(a.image).suffix.lower() or ".jpg"
         img_rel = f"/assets/covers/{slug}{ext}"
         shutil.copy(a.image, ROOT / img_rel.lstrip("/"))
+        og_rel = img_rel
     else:
         img_rel = f"/assets/covers/{slug}.jpg"
-        covers.make_cover(ROOT / img_rel.lstrip("/"), a.title, gov if gov != "مصر" else "",
-                          section, ar_date(dt))
+        covers.make_cover(ROOT / img_rel.lstrip("/"), title_ar, gov if gov != "مصر" else "",
+                          section, ar_date(dt), with_title=False)
+        og_rel = f"/assets/og/{slug}.jpg"
+        covers.make_cover(ROOT / og_rel.lstrip("/"), title_ar, gov if gov != "مصر" else "",
+                          section, ar_date(dt), with_title=True)
 
     post = {
-        "id": slug, "slug": slug, "title": a.title.strip(), "dek": dek,
+        "id": slug, "slug": slug, "title": title_ar, "dek": dek,
         "body": paras, "section": section, "section_slug": section_slug,
         "governorate": gov, "governorates": govs, "date": dt.isoformat(),
-        "sources": sources, "image": img_rel, "author": D.SITE_NAME,
+        "sources": sources, "image": img_rel, "og_image": og_rel, "author": D.SITE_NAME,
     }
     posts = load_posts()
     posts = [p for p in posts if p["slug"] != slug] + [post]

@@ -114,9 +114,9 @@ a:hover{color:var(--red)}
 .brand .en{font-size:10.5px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
 .brand-side{text-align:left;font-size:12.5px;color:var(--muted);line-height:1.6}
 nav.main{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:20}
-nav.main ul{display:flex;gap:2px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+nav.main ul{display:flex;flex-wrap:wrap;gap:2px;margin:0;padding:0;list-style:none}
 nav.main ul::-webkit-scrollbar{display:none}
-nav.main a{display:block;padding:12px 14px;font-size:15px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+nav.main a{display:block;padding:11px 12px;font-size:14.5px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
 nav.main a:hover,nav.main a.on{border-bottom-color:var(--red);color:var(--red)}
 main{padding:26px 0 40px}
 .chip{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:2px;letter-spacing:.01em}
@@ -343,6 +343,9 @@ def gov_chips(p, link=True):
 def cover_of(post):
     return post.get("image") or ""
 
+def og_of(post):
+    return post.get("og_image") or cover_of(post)
+
 def fmt_ts(post):
     dt = parse_dt(post["date"])
     return f'{ar_date(dt)} — {ar_time(dt)}'
@@ -460,7 +463,7 @@ def build_article(p, posts):
         "inLanguage":"ar","isAccessibleForFree":True,
         "mainEntityOfPage":{"@type":"WebPage","@id":url},
         "url": url,
-        "image":[BASE+cover_of(p)] if cover_of(p) else [BASE+"/assets/og-default.jpg"],
+        "image":[BASE+og_of(p)] if og_of(p) else [BASE+"/assets/og-default.jpg"],
         "articleSection": sec_name,
         "contentLocation":[{"@type":"Place","name":g,"address":{"@type":"PostalAddress","addressCountry":"EG","addressRegion":g}} for g in govs_of(p)],
         "author":{"@type":"Organization","name":D.SITE_NAME,"url":BASE+"/"},
@@ -474,7 +477,7 @@ def build_article(p, posts):
     extra = ('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>'
              + '<script type="application/ld+json">' + json.dumps(crumb, ensure_ascii=False) + '</script>')
     page(path, f"{p['title']} — {D.SITE_NAME}", desc[:160], body, og_type="article",
-         image=cover_of(p), extra=extra, published=dt.isoformat(), section=sec_name)
+         image=og_of(p), extra=extra, published=dt.isoformat(), section=sec_name)
 
 def build_gov(gov, posts):
     name, slug, region = gov
