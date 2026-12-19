@@ -236,7 +236,15 @@ function init(){
   $("loginBtn").onclick = doLogin;
   $("pubBtn").onclick = publish;
   $("outBtn").onclick = () => { localStorage.removeItem(LS); formBox.classList.add("hidden"); loginBox.classList.remove("hidden"); };
-  if (localStorage.getItem(LS)) showForm(); else loginBox.classList.remove("hidden");
+  const saved = localStorage.getItem(LS);
+  if (!saved) { loginBox.classList.remove("hidden"); return; }
+  showForm();
+  loadFile(saved).catch(() => {
+    localStorage.removeItem(LS);
+    formBox.classList.add("hidden");
+    loginBox.classList.remove("hidden");
+    $("loginStatus").innerHTML = '<span class="err">انتهى الدخول القديم. اكتب كلمة المرور الجديدة وسجّل الدخول من جديد.</span>';
+  });
 }
 init();
 </script>
