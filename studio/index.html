@@ -330,9 +330,9 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
   </div>
 
   <div class="player">
-    <button id="playBtn" class="playbtn pending" disabled>البوليتين قيد الإعداد</button>
-    <div class="pstate" id="pstate">يُسجَّل البوليتين يوميًا الساعة ٧:٠٠ صباحًا و٦:٠٠ مساءً بتوقيت القاهرة، ويظهر هنا فور جاهزيته.</div>
-    <audio id="aud" preload="metadata" src=""></audio>
+    <button id="playBtn" class="playbtn " >▶ تشغيل بوليتين اليوم</button>
+    <div class="pstate" id="pstate">بوليتين اليوم جاهز — اضغط للتشغيل.</div>
+    <audio id="aud" preload="metadata" src="/assets/bulletin/2026-12-19.mp3"></audio>
   </div>
 
   <section class="studio-block">
@@ -342,13 +342,13 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
 
   <section class="studio-block">
     <h2 class="sec-title">أرشيف البوليتين</h2>
-    <ul class="bd-archive"><li><span class="empty">لم يُسجَّل بوليتين بعد. أول بوليتين يظهر هنا بعد نشره.</span></li></ul>
+    <ul class="bd-archive"><li><a href="/studio/?d=2026-12-19"><span>السبت ١٩ ديسمبر ٢٠٢٦</span><span class="dur">1:29</span></a></li></ul>
   </section>
 
   <p class="studio-note">البوليتين يُسجَّل بصوت مذيع عربي كل يوم. الأصوات والتعليقات في البوليتين من إعداد تحرير صدى الجمهورية، ولا تُنشر فيه أي مادة صوتية بغير صوت المذيع.</p>
 </div></main>
 
-<script id="bd-data" type="application/json">[]</script>
+<script id="bd-data" type="application/json">[{"date": "2026-12-19", "file": "2026-12-19.mp3", "label": "السبت ١٩ ديسمبر ٢٠٢٦"}]</script>
 <script>
 (function(){
   var data = JSON.parse(document.getElementById('bd-data').textContent || '[]');
