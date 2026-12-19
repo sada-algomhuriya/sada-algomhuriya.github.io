@@ -33,6 +33,50 @@ FONT_PATH = ROOT / "_src" / "fonts" / "Cairo-VF.ttf"
 OUT_DIR = ROOT / "assets" / "social"
 
 
+
+# deep, premium backgrounds — one per governorate, one per section, gold/white furniture on top
+PALETTES = [
+    ((8, 23, 54), (13, 53, 115)),     # navy
+    ((6, 38, 28), (12, 74, 48)),      # deep green
+    ((42, 10, 20), (92, 20, 32)),     # burgundy
+    ((5, 36, 44), (10, 72, 84)),      # teal
+    ((30, 10, 44), (62, 22, 86)),     # plum
+    ((14, 16, 52), (34, 40, 104)),    # indigo
+    ((36, 30, 8), (78, 64, 18)),      # bronze
+    ((18, 24, 34), (40, 54, 74)),     # slate
+    ((46, 8, 14), (96, 18, 28)),      # maroon
+    ((10, 32, 22), (20, 66, 42)),     # forest
+    ((6, 14, 32), (14, 36, 74)),      # midnight
+    ((28, 8, 28), (58, 18, 58)),      # aubergine
+    ((6, 30, 40), (12, 60, 78)),      # petrol
+]
+
+SECTION_PALETTE = {
+    "الأخبار المحلية": 1, "أخبار المحافظات": 0, "أخبار الحوادث": 8,
+    "أخبار الوفيات": 7, "أخبار الوزارات": 7, "الأخبار الدولية والعالمية": 5,
+    "التقارير الإخبارية": 3, "التقارير الصحفية": 3, "المقالات الصحفية": 6,
+    "الحوارات الصحفية": 12, "التحقيقات الصحفية": 2, "أخبار المشاهير والفن": 4,
+    "أخبار الرياضة": 1, "المواهب": 4,
+}
+
+
+def colors_for(post, section):
+    gov = post.get("governorate") or ""
+    names = [g[0] for g in D.GOVERNORATES]
+    if gov and gov != "مصر" and gov in names:
+        return PALETTES[names.index(gov) % len(PALETTES)]
+    return PALETTES[SECTION_PALETTE.get(section, 0) % len(PALETTES)]
+
+
+def chip_for(post, section):
+    title = post.get("title", "")
+    if any(k in title for k in ("طقس", "الأرصاد", "الحرارة")):
+        return "الطقس"
+    gov = post.get("governorate") or ""
+    if gov and gov != "مصر" and section in ("الأخبار المحلية", "أخبار المحافظات"):
+        return gov
+    return section
+
 def font(size, weight="Bold"):
     f = ImageFont.truetype(str(FONT_PATH), size)
     try:
@@ -67,12 +111,13 @@ def wrap(d, text, f, maxw):
     return lines
 
 
-def background():
-    img = Image.new("RGB", (W, H), NAVY_TOP)
+def background(colors=(NAVY_TOP, NAVY_BOT)):
+    top_c, bot_c = colors
+    img = Image.new("RGB", (W, H), top_c)
     d = ImageDraw.Draw(img)
     for y in range(H):
         k = y / H
-        d.line([(0, y), (W, y)], fill=tuple(int(NAVY_TOP[i] + (NAVY_BOT[i] - NAVY_TOP[i]) * k) for i in range(3)))
+        d.line([(0, y), (W, y)], fill=tuple(int(top_c[i] + (bot_c[i] - top_c[i]) * k) for i in range(3)))
     sheen = Image.new("L", (W, H), 0)
     sd = ImageDraw.Draw(sheen)
     sd.polygon([(W * 0.55, 0), (W, 0), (W, H * 0.42)], fill=60)
@@ -87,8 +132,8 @@ def diamond(d, cx, cy, r=9, fill=GOLD):
     d.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=fill)
 
 
-def draw_poster(post, when, section, headline, figures, out):
-    img = background()
+def draw_poster(post, when, section, headline, figures, out, chip=None):
+    img = background(colors_for(post, section))
     d = ImageDraw.Draw(img)
     d._image = img
 
@@ -102,12 +147,13 @@ def draw_poster(post, when, section, headline, figures, out):
     diamond(d, 936, cy)
     rtl(d, (540, cy), "صدى الجمهورية", f_brand, GOLD, anchor="mm")
 
-    # section chip
+    # section / governorate chip
+    chip = chip or chip_for(post, section)
     f_chip = font(38)
-    cw = d.textlength(section, font=f_chip) + 76
+    cw = d.textlength(chip, font=f_chip) + 76
     top = 172
     d.rounded_rectangle([540 - cw / 2, top, 540 + cw / 2, top + 76], radius=38, fill=GOLD)
-    rtl(d, (540, top + 38), section, f_chip, (14, 20, 36), anchor="mm")
+    rtl(d, (540, top + 38), chip, f_chip, (14, 20, 36), anchor="mm")
 
     # headline
     size = 104
