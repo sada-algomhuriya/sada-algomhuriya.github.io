@@ -114,6 +114,57 @@ def make_cover(out_path, title, gov="", section="", date_str="", w=1200, h=675, 
     img.save(out_path, "JPEG", quality=86, optimize=True, progressive=True)
     return out_path
 
+
+def _crop_cover(img, w, h):
+    sw, sh = img.size
+    scale = max(w / sw, h / sh)
+    nw, nh = int(sw * scale + 0.5), int(sh * scale + 0.5)
+    img = img.resize((nw, nh), Image.LANCZOS)
+    left = (nw - w) // 2
+    top = int((nh - h) * 0.35)
+    return img.crop((left, top, left + w, top + h))
+
+def make_card(out_path, photo_path, title, gov="", section="", date_str="", w=1200, h=630):
+    """Facebook card: the item's own photo with a scrim, headline and house branding."""
+    photo = Image.open(photo_path).convert("RGB")
+    img = _crop_cover(photo, w, h)
+    # dark scrim, strongest at the bottom
+    scrim = Image.new("RGB", (w, h), (0, 0, 0))
+    mask = Image.new("L", (w, h), 0)
+    md = ImageDraw.Draw(mask)
+    for y in range(h):
+        t = max(0.0, (y - h * 0.18) / (h * 0.82))
+        md.line([(0, y), (w, y)], fill=int(235 * (t ** 1.25)))
+    img = Image.composite(scrim, img, mask)
+    d = ImageDraw.Draw(img)
+    d.rectangle([w-12, 0, w, h], fill=GOLD)
+    _right(d, w-46, 26, "صدى الجمهورية", _font("Bold", 30), GOLD)
+    if date_str:
+        d.text((46, 32), _shape(date_str), font=_font("Regular", 19), fill=(215, 215, 220))
+    if section:
+        fc = _font("SemiBold", 20)
+        tw = d.textlength(_shape(section), font=fc)
+        d.rounded_rectangle([w-46-tw-28, 86, w-46, 86+38], radius=2, fill=GOLD)
+        d.text((w-46-tw-14, 92), _shape(section), font=fc, fill=DARK)
+    max_w = w - 92
+    size = 56
+    while size > 30:
+        ft = _font("Bold", size)
+        if len(_wrap(d, title, ft, max_w)) <= 3:
+            break
+        size -= 3
+    ft = _font("Bold", size)
+    lines = _wrap(d, title, ft, max_w)[:3]
+    line_h = int(size * 1.42)
+    total = line_h * len(lines)
+    start_y = h - 78 - total
+    for i, line in enumerate(lines):
+        _right(d, w-46, start_y + i*line_h, line, ft, WHITE)
+    if gov:
+        _right(d, w-46, h-40, gov, _font("SemiBold", 20), GOLD)
+    img.save(out_path, "JPEG", quality=87, optimize=True, progressive=True)
+    return out_path
+
 def make_logo(out_path, size=512):
     img = Image.new("RGB", (size, size), INK)
     d = ImageDraw.Draw(img)

@@ -135,10 +135,12 @@ def main():
     if not a.keep_digits:
         title_ar = to_ar_digits(title_ar)
     if a.image:
-        ext = Path(a.image).suffix.lower() or ".jpg"
-        img_rel = f"/assets/covers/{slug}{ext}"
-        shutil.copy(a.image, ROOT / img_rel.lstrip("/"))
-        og_rel = img_rel
+        img_rel = f"/assets/covers/{slug}.jpg"
+        covers.make_cover(ROOT / img_rel.lstrip("/"), title_ar, gov if gov != "مصر" else "",
+                          section, ar_date(dt), with_title=False)
+        og_rel = f"/assets/og/{slug}.jpg"
+        covers.make_card(ROOT / og_rel.lstrip("/"), a.image, title_ar,
+                         gov if gov != "مصر" else "", section, ar_date(dt))
     else:
         img_rel = f"/assets/covers/{slug}.jpg"
         covers.make_cover(ROOT / img_rel.lstrip("/"), title_ar, gov if gov != "مصر" else "",
