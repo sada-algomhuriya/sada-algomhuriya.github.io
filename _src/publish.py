@@ -120,10 +120,10 @@ def main():
         dt = datetime.datetime.now(TZ)
 
     slug = a.slug.strip() or unique_slug(a.title, dt)
-    if a.dek.strip():
-        if getattr(a, "image", None) and not a.image_rights:
+    if getattr(a, "image", None) and not a.image_rights:
         sys.exit("refused: --image needs --image-rights. No watermarked or third-party branded image may be published.")
-    dek = a.dek.strip()
+    if a.dek.strip():
+        dek = a.dek.strip()
     else:
         first = re.sub(r"\s+", " ", paras[0]).strip()
         m = re.split(r"(?<=[.؟!])\s", first)
