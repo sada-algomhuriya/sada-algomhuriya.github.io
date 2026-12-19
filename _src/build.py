@@ -1,0 +1,601 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Static site builder for صدى الجمهورية. Stdlib only."""
+import json, re, html, shutil, datetime, unicodedata
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import data as D
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "_src"
+CONTENT = SRC / "content" / "posts.json"
+BASE = D.BASE_URL
+
+AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
+WEEKDAYS = ["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"]
+
+def ar_num(s):
+    return str(s).translate(AR_DIGITS)
+
+def ar_date(dt):
+    return f"{WEEKDAYS[dt.weekday()]} {ar_num(dt.day)} {MONTHS[dt.month-1]} {ar_num(dt.year)}"
+
+def ar_time(dt):
+    h = dt.hour % 12 or 12
+    suffix = "ص" if dt.hour < 12 else "م"
+    return f"{ar_num(h)}:{ar_num(f'{dt.minute:02d}')} {suffix}"
+
+def esc(s):
+    return html.escape(s or "", quote=True)
+
+def parse_dt(s):
+    dt = datetime.datetime.fromisoformat(s)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone(datetime.timedelta(hours=2)))
+    return dt
+
+# ---------- markdown-lite ----------
+def inline(t):
+    t = esc(t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener nofollow">\1</a>', t)
+    return t
+
+def render_body(paras):
+    out, mode, buf = [], None, []
+    def flush():
+        nonlocal buf, mode
+        if not buf:
+            mode = None
+            return
+        if mode == "ul":
+            out.append("<ul>" + "".join(f"<li>{inline(x)}</li>" for x in buf) + "</ul>")
+        elif mode == "ol":
+            out.append("<ol>" + "".join(f"<li>{inline(x)}</li>" for x in buf) + "</ol>")
+        elif mode == "quote":
+            out.append("<blockquote>" + "".join(f"<p>{inline(x)}</p>" for x in buf) + "</blockquote>")
+        buf = []
+        mode = None
+    for raw in paras:
+        line = raw.strip()
+        if not line:
+            flush(); continue
+        if line.startswith("- ") or line.startswith("* "):
+            if mode != "ul": flush(); mode = "ul"
+            buf.append(line[2:].strip()); continue
+        if re.match(r"^\d+[.)]\s+", line):
+            if mode != "ol": flush(); mode = "ol"
+            buf.append(re.sub(r"^\d+[.)]\s+", "", line)); continue
+        if line.startswith(">"):
+            if mode != "quote": flush(); mode = "quote"
+            buf.append(line.lstrip("> ").strip()); continue
+        flush()
+        if line.startswith("### "):
+            out.append(f"<h3>{inline(line[4:])}</h3>")
+        elif line.startswith("## "):
+            out.append(f"<h2>{inline(line[3:])}</h2>")
+        elif line.startswith("# "):
+            out.append(f"<h2>{inline(line[2:])}</h2>")
+        else:
+            out.append(f"<p>{inline(line)}</p>")
+    flush()
+    return "\n".join(out)
+
+def plain(text):
+    t = re.sub(r"[*_#>`\[\]]", "", text or "")
+    t = re.sub(r"\((https?://[^)]+)\)", "", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+# ---------- css ----------
+CSS = """
+:root{
+  --ink:#0d1b2a; --ink-2:#1d3147; --muted:#5d6b7a; --line:#e3e8ee;
+  --paper:#ffffff; --wash:#f5f7f9; --red:#a5121a; --red-2:#c8102e; --gold:#b8912f;
+  --wrap:1180px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;
+  font-size:17px;line-height:1.85;text-rendering:optimizeLegibility}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--red)}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 18px}
+.topbar{background:var(--ink);color:#cfd8e3;font-size:13px}
+.topbar .wrap{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:36px;flex-wrap:wrap}
+.topbar .brandline{color:#fff;letter-spacing:.02em}
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 14px;border-bottom:3px solid var(--ink)}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand .ar{font-family:"Tajawal","Cairo",serif;font-size:34px;font-weight:800;line-height:1.15;letter-spacing:0}
+.brand .ar b{color:var(--red)}
+.brand .en{font-size:10.5px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+.brand-side{text-align:left;font-size:12.5px;color:var(--muted);line-height:1.6}
+nav.main{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:20}
+nav.main ul{display:flex;gap:2px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+nav.main ul::-webkit-scrollbar{display:none}
+nav.main a{display:block;padding:12px 14px;font-size:15px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+nav.main a:hover,nav.main a.on{border-bottom-color:var(--red);color:var(--red)}
+main{padding:26px 0 40px}
+.chip{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:2px;letter-spacing:.01em}
+.chip.gray{background:var(--wash);color:var(--ink-2);border:1px solid var(--line)}
+.meta{color:var(--muted);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.meta .dot{width:4px;height:4px;border-radius:50%;background:var(--red);display:inline-block}
+.hero{display:grid;grid-template-columns:1.9fr 1fr;gap:22px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.lead{display:block}
+.lead .cover{aspect-ratio:16/9;overflow:hidden;background:var(--wash);border-radius:3px}
+.lead .cover img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.lead:hover .cover img{transform:scale(1.02)}
+.lead h1{font-family:"Tajawal","Cairo",sans-serif;font-size:clamp(24px,3.1vw,38px);line-height:1.35;margin:14px 0 8px;font-weight:800}
+.lead p{color:var(--ink-2);margin:0 0 10px;font-size:16px}
+.side-list{display:flex;flex-direction:column;gap:16px}
+.side-item{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:start;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.side-item:last-child{border-bottom:0;padding-bottom:0}
+.side-item .thumb{aspect-ratio:1/1;overflow:hidden;background:var(--wash);border-radius:3px}
+.side-item .thumb img{width:100%;height:100%;object-fit:cover}
+.side-item h3{font-size:15.5px;line-height:1.55;margin:0 0 6px;font-weight:700}
+.cols{display:grid;grid-template-columns:1fr 320px;gap:34px;padding-top:28px}
+.sec-title{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;margin:0 0 16px;font-family:"Tajawal","Cairo",sans-serif}
+.sec-title:before{content:"";width:5px;height:22px;background:var(--red);display:block;border-radius:1px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:1fr 150px;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.list li:first-child{padding-top:0}
+.list h3{margin:0 0 6px;font-size:18px;line-height:1.6;font-weight:700}
+.list p{margin:0 0 8px;color:var(--muted);font-size:14.5px;line-height:1.75}
+.list .thumb{aspect-ratio:4/3;overflow:hidden;border-radius:3px;background:var(--wash)}
+.list .thumb img{width:100%;height:100%;object-fit:cover}
+.panel{background:var(--wash);border:1px solid var(--line);border-radius:3px;padding:16px 16px 18px;margin-bottom:20px}
+.panel h3{margin:0 0 12px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.panel h3:before{content:"";width:4px;height:16px;background:var(--red);display:block}
+.gov-grid{display:flex;flex-wrap:wrap;gap:7px}
+.gov-grid a{background:#fff;border:1px solid var(--line);border-radius:2px;padding:5px 10px;font-size:13.5px}
+.gov-grid a:hover{border-color:var(--red);color:var(--red)}
+.cat-list{list-style:none;margin:0;padding:0}
+.cat-list li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.cat-list li:last-child{border-bottom:0}
+.cat-list span{color:var(--muted);font-size:13px}
+article.head{padding-bottom:8px}
+article.head h1{font-family:"Tajawal","Cairo",sans-serif;font-size:clamp(26px,3.4vw,42px);line-height:1.35;margin:12px 0 10px;font-weight:800}
+article.head .dek{font-size:19px;color:var(--ink-2);margin:0 0 14px;line-height:1.8}
+.crumbs{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:2px}
+.crumbs a{color:var(--ink-2)}
+figure.cover{margin:20px 0 26px}
+figure.cover img{width:100%;border-radius:3px}
+figure.cover figcaption{font-size:12.5px;color:var(--muted);margin-top:8px}
+.article-body{max-width:760px;font-size:18.5px;line-height:2.05}
+.article-body p{margin:0 0 20px}
+.article-body h2{font-family:"Tajawal","Cairo",sans-serif;font-size:24px;margin:32px 0 14px;line-height:1.4}
+.article-body h3{font-size:20px;margin:26px 0 12px}
+.article-body ul,.article-body ol{margin:0 0 20px;padding-inline-start:24px}
+.article-body li{margin-bottom:8px}
+.article-body blockquote{margin:0 0 20px;padding:6px 18px;border-inline-start:4px solid var(--red);background:var(--wash);font-size:17px}
+.article-body a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.sources{max-width:760px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:18px}
+.sources h3{font-size:15px;margin:0 0 10px;color:var(--ink-2)}
+.sources ol{margin:0;padding-inline-start:20px;font-size:14.5px;color:var(--muted);line-height:1.9}
+.sources a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;word-break:break-word}
+.share{max-width:760px;margin:22px 0 0;display:flex;gap:10px;flex-wrap:wrap}
+.share a{font-size:13.5px;border:1px solid var(--line);border-radius:2px;padding:7px 14px;color:var(--ink-2)}
+.share a:hover{border-color:var(--red);color:var(--red)}
+.related{margin-top:40px;border-top:3px solid var(--ink);padding-top:20px}
+.related .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.related h3{font-size:16px;margin:0 0 8px;line-height:1.6}
+.related .thumb{aspect-ratio:16/9;overflow:hidden;border-radius:3px;background:var(--wash);margin-bottom:8px}
+.related .thumb img{width:100%;height:100%;object-fit:cover}
+.gov-index{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.gov-card{border:1px solid var(--line);border-radius:3px;padding:16px;background:#fff}
+.gov-card:hover{border-color:var(--red)}
+.gov-card b{display:block;font-size:18px;margin-bottom:4px}
+.gov-card span{font-size:13px;color:var(--muted)}
+.region-title{font-size:15px;color:var(--muted);margin:30px 0 12px;font-weight:700}
+.empty{color:var(--muted);padding:24px 0}
+footer.site{background:var(--ink);color:#c3cede;margin-top:20px;padding:34px 0 22px;font-size:14px}
+footer.site .cols3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
+footer.site h4{color:#fff;font-size:15px;margin:0 0 12px}
+footer.site a{color:#c3cede}
+footer.site a:hover{color:#fff}
+footer.site ul{list-style:none;margin:0;padding:0;line-height:2}
+footer .bottom{border-top:1px solid #22374f;margin-top:26px;padding-top:16px;font-size:12.5px;color:#8ea0b6;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:960px){
+  .hero{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}
+  .related .grid{grid-template-columns:1fr 1fr}
+  .gov-index{grid-template-columns:repeat(2,1fr)}
+  footer.site .cols3{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  body{font-size:16px}
+  .brand .ar{font-size:27px}
+  .brand-side{display:none}
+  .list li{grid-template-columns:1fr 96px;gap:10px}
+  .list h3{font-size:16px}
+  .side-item{grid-template-columns:92px 1fr}
+  .related .grid{grid-template-columns:1fr}
+  .article-body{font-size:17.5px;line-height:1.95}
+}
+"""
+
+ALL_SECTIONS = []
+
+def set_sections(posts):
+    global ALL_SECTIONS
+    seen = list(D.SECTIONS)
+    names = {n for n, s in seen}
+    for p in posts:
+        n = p.get("section")
+        if n and n not in names:
+            seen.append((n, p.get("section_slug") or D.slugify(n)))
+            names.add(n)
+    ALL_SECTIONS = seen
+
+def section_slug(name):
+    for n, s in ALL_SECTIONS:
+        if n == name:
+            return s
+    return D.slugify(name) or "news"
+
+def nav_items():
+    return [("الرئيسية", "/")] + [(n, f"/section/{s}/") for n, s in ALL_SECTIONS] + [("المحافظات", "/governorates/")]
+
+def head(title, desc, path, og_type="website", image=None, extra="", published=None, section=None):
+    url = BASE + path
+    img = BASE + (image or "/assets/og-default.jpg")
+    pub = f'<meta property="article:published_time" content="{published}">' if published else ""
+    sec = f'<meta property="article:section" content="{esc(section)}">' if section else ""
+    return f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{url}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1b2a">
+<meta property="og:site_name" content="{esc(D.SITE_NAME)}">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+{pub}{sec}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{img}">
+<link rel="alternate" type="application/rss+xml" title="{esc(D.SITE_NAME)}" href="{BASE}/rss.xml">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>{CSS}</style>
+{extra}
+</head>
+<body>"""
+
+def header(active=None):
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2)))
+    lis = []
+    for name, href in nav_items():
+        cls = ' class="on"' if href == active else ""
+        lis.append(f'<li><a href="{href}"{cls}>{esc(name)}</a></li>')
+    items = "".join(lis)
+    return f"""<header>
+  <div class="topbar"><div class="wrap">
+    <span class="brandline">{esc(D.SITE_TAGLINE)}</span>
+    <span>{ar_date(today)}</span>
+  </div></div>
+  <div class="wrap masthead">
+    <a class="brand" href="/"><span class="ar">صدى <b>الجمهورية</b></span><span class="en">{esc(D.SITE_NAME_EN)}</span></a>
+    <div class="brand-side">أخبار المحافظات والأحداث المحلية<br>في جميع محافظات مصر</div>
+  </div>
+  <nav class="main"><div class="wrap"><ul>{items}</ul></div></nav>
+</header>"""
+
+def footer():
+    govs = "".join(f'<li><a href="/gov/{s}/">{esc(n)}</a></li>' for n,s,_ in D.GOVERNORATES[:9])
+    govs2 = "".join(f'<li><a href="/gov/{s}/">{esc(n)}</a></li>' for n,s,_ in D.GOVERNORATES[9:18])
+    govs3 = "".join(f'<li><a href="/gov/{s}/">{esc(n)}</a></li>' for n,s,_ in D.GOVERNORATES[18:])
+    return f"""<footer class="site"><div class="wrap">
+  <div class="cols3">
+    <div>
+      <h4>صدى الجمهورية</h4>
+      <p style="margin:0 0 12px;line-height:1.9">موقع إخباري مصري يتابع أخبار المحافظات والأحداث المحلية في جميع محافظات مصر، وينشر الأخبار مع ذكر مصادرها.</p>
+      <p style="margin:0"><a href="/about/">من نحن</a> · <a href="/governorates/">أخبار المحافظات</a> · <a href="/rss.xml">RSS</a></p>
+    </div>
+    <div><h4>محافظات</h4><ul>{govs}</ul></div>
+    <div><h4>&nbsp;</h4><ul>{govs2}</ul></div>
+  </div>
+  <div class="bottom">
+    <span>© {ar_num(datetime.datetime.now().year)} صدى الجمهورية — جميع الحقوق محفوظة</span>
+    <span>{esc(D.SITE_NAME_EN)}</span>
+  </div>
+</div></footer>
+</body></html>"""
+
+def write(path, text):
+    rel = path.lstrip("/")
+    if rel == "" or rel.endswith("/"):
+        rel = rel + "index.html"
+    p = ROOT / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+
+def page(path, title, desc, body, og_type="website", image=None, extra="", published=None, section=None, active=None):
+    write(path, head(title, desc, path, og_type, image, extra, published, section) + header(active) + body + footer())
+
+def govs_of(p):
+    gs = p.get("governorates") or [p.get("governorate") or "مصر"]
+    return [g for g in gs if g]
+
+def gov_chips(p, link=True):
+    out = []
+    for g in govs_of(p):
+        name, slug, _ = D.GOV_BY_NAME.get(g, ("مصر", "egypt", ""))
+        out.append(f'<a class="chip" href="/gov/{slug}/">{esc(name)}</a>' if link else f'<span class="chip">{esc(name)}</span>')
+    return "".join(out)
+
+def cover_of(post):
+    return post.get("image") or ""
+
+def fmt_ts(post):
+    dt = parse_dt(post["date"])
+    return f'{ar_date(dt)} — {ar_time(dt)}'
+
+def load_posts():
+    if not CONTENT.exists():
+        return []
+    posts = json.loads(CONTENT.read_text(encoding="utf-8"))
+    posts.sort(key=lambda p: parse_dt(p["date"]), reverse=True)
+    return posts
+
+def card_li(p, show_thumb=True):
+    gov_name, gov_slug, _ = D.GOV_BY_NAME.get(p.get("governorate"), ("مصر","egypt",""))
+    thumb = f'<div class="thumb"><img src="{esc(cover_of(p))}" alt="{esc(p["title"])}" loading="lazy" width="600" height="450"></div>' if (show_thumb and cover_of(p)) else ""
+    dek = p.get("dek") or ""
+    return f"""<li>
+  <div>
+    <div class="meta" style="margin-bottom:6px"><a class="chip" href="/gov/{gov_slug}/">{esc(gov_name)}</a><span class="dot"></span><span>{fmt_ts(p)}</span></div>
+    <h3><a href="/news/{p['slug']}/">{esc(p['title'])}</a></h3>
+    <p>{esc(dek)}</p>
+  </div>
+  {thumb}
+</li>"""
+
+def build_home(posts):
+    if not posts:
+        body = f"""<main><div class="wrap"><h1 class="sec-title">صدى الجمهورية</h1><p class="empty">لا توجد أخبار منشورة بعد.</p></div></main>"""
+        page("/", f"{D.SITE_NAME} — {D.SITE_TAGLINE}", D.SITE_DESC, body)
+        return
+    lead = posts[0]
+    rest = posts[1:]
+    gov_name, gov_slug, _ = D.GOV_BY_NAME.get(lead.get("governorate"), ("مصر","egypt",""))
+    hero = f"""<section class="hero">
+  <a class="lead" href="/news/{lead['slug']}/">
+    <div class="cover"><img src="{esc(cover_of(lead))}" alt="{esc(lead['title'])}" width="1200" height="675"></div>
+    <span class="chip">{esc(gov_name)}</span>
+    <h1>{esc(lead['title'])}</h1>
+    <p>{esc(lead.get('dek',''))}</p>
+    <div class="meta"><span>{fmt_ts(lead)}</span><span class="dot"></span><span>{esc(lead.get('section','أخبار'))}</span></div>
+  </a>
+  <div class="side-list">"""
+    for p in rest[:4]:
+        g = D.GOV_BY_NAME.get(p.get("governorate"), ("مصر","egypt",""))[0]
+        hero += f"""<a class="side-item" href="/news/{p['slug']}/">
+      <div class="thumb"><img src="{esc(cover_of(p))}" alt="{esc(p['title'])}" loading="lazy" width="300" height="300"></div>
+      <div><div class="meta" style="margin-bottom:4px"><span>{esc(g)}</span><span class="dot"></span><span>{fmt_ts(p).split(' — ')[0]}</span></div>
+      <h3>{esc(p['title'])}</h3></div>
+    </a>"""
+    hero += "</div></section>"
+
+    latest = "".join(card_li(p) for p in posts[:18])
+    govchips = "".join(f'<a href="/gov/{s}/">{esc(n)}</a>' for n,s,_ in D.GOVERNORATES)
+    cats = "".join(f'<li><a href="/section/{s}/">{esc(n)}</a><span>{ar_num(sum(1 for p in posts if p.get("section")==n))}</span></li>' for n,s in ALL_SECTIONS)
+    body = f"""<main><div class="wrap">
+  {hero}
+  <div class="cols">
+    <section>
+      <h2 class="sec-title">آخر الأخبار</h2>
+      <ul class="list">{latest}</ul>
+    </section>
+    <aside>
+      <div class="panel"><h3>أخبار المحافظات</h3><div class="gov-grid">{govchips}</div>
+        <p style="margin:14px 0 0"><a href="/governorates/" style="font-size:13.5px;color:var(--red)">كل المحافظات ←</a></p></div>
+      <div class="panel"><h3>الأقسام</h3><ul class="cat-list">{cats}</ul></div>
+      <div class="panel"><h3>عن الموقع</h3><p style="margin:0;font-size:14px;color:var(--ink-2);line-height:1.9">صدى الجمهورية يتابع أخبار محافظات مصر يوميًا وينشرها مع مصادرها.</p></div>
+    </aside>
+  </div>
+</div></main>"""
+    ld = {
+        "@context":"https://schema.org","@type":"WebSite","name":D.SITE_NAME,
+        "alternateName":D.SITE_NAME_EN,"url":BASE+"/","inLanguage":"ar",
+        "publisher":{"@type":"Organization","name":D.SITE_NAME,"url":BASE+"/",
+                     "logo":{"@type":"ImageObject","url":BASE+"/assets/logo.png","width":512,"height":512}}
+    }
+    extra = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
+    page("/", f"{D.SITE_NAME} — {D.SITE_TAGLINE}", D.SITE_DESC, body, extra=extra, active="/")
+
+def build_article(p, posts):
+    dt = parse_dt(p["date"])
+    gov_name, gov_slug, _ = D.GOV_BY_NAME.get(p.get("governorate"), ("مصر","egypt",""))
+    sec_name = p.get("section","أخبار")
+    sec_slug = section_slug(sec_name)
+    path = f"/news/{p['slug']}/"
+    url = BASE + path
+    desc = p.get("dek") or plain(" ".join(p.get("body", []))[:200])
+    sources = p.get("sources") or []
+    src_html = ""
+    if sources:
+        items = "".join(f'<li>{esc(s.get("title") or s["url"])} — <a href="{esc(s["url"])}" target="_blank" rel="noopener nofollow">{esc(s["url"])}</a></li>' for s in sources)
+        src_html = f'<div class="sources"><h3>المصادر</h3><ol>{items}</ol></div>'
+    rel = [x for x in posts if x["slug"] != p["slug"] and (x.get("governorate")==p.get("governorate") or x.get("section")==sec_name)][:3]
+    rel_html = ""
+    if rel:
+        cards = "".join(f"""<div><a href="/news/{x['slug']}/"><div class="thumb"><img src="{esc(cover_of(x))}" alt="{esc(x['title'])}" loading="lazy" width="600" height="338"></div><h3><a href="/news/{x['slug']}/">{esc(x['title'])}</a></h3></a></div>""" for x in rel)
+        rel_html = f'<div class="related"><h2 class="sec-title">اقرأ أيضًا</h2><div class="grid">{cards}</div></div>'
+    share_url = "https://t.me/share/url?url=" + url
+    body = f"""<main><div class="wrap">
+  <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/gov/{gov_slug}/">{esc(gov_name)}</a> › <a href="/section/{sec_slug}/">{esc(sec_name)}</a></div>
+  <article class="head">
+    <div style="margin-top:14px">{gov_chips(p)}</div>
+    <h1>{esc(p['title'])}</h1>
+    {f'<p class="dek">{esc(p["dek"])}</p>' if p.get('dek') else ''}
+    <div class="meta"><span>{ar_date(dt)}</span><span class="dot"></span><span>{ar_time(dt)}</span><span class="dot"></span><span>{esc(sec_name)}</span><span class="dot"></span><span>قراءة {ar_num(max(1, round(len(plain(' '.join(p.get('body',[]))).split())/200)))} دقيقة</span></div>
+  </article>
+  {f'<figure class="cover"><img src="{esc(cover_of(p))}" alt="{esc(p["title"])}" width="1200" height="675"><figcaption>{esc(p["title"])} — صدى الجمهورية</figcaption></figure>' if cover_of(p) else ''}
+  <div class="article-body">{render_body(p.get('body', []))}</div>
+  {src_html}
+  <div class="share"><a href="{share_url}" target="_blank" rel="noopener">مشاركة على تيليجرام</a><a href="/gov/{gov_slug}/">المزيد عن {esc(gov_name)}</a></div>
+  {rel_html}
+</div></main>"""
+    ld = {
+        "@context":"https://schema.org","@type":"NewsArticle",
+        "headline": p["title"], "description": desc,
+        "datePublished": dt.isoformat(), "dateModified": dt.isoformat(),
+        "inLanguage":"ar","isAccessibleForFree":True,
+        "mainEntityOfPage":{"@type":"WebPage","@id":url},
+        "url": url,
+        "image":[BASE+cover_of(p)] if cover_of(p) else [BASE+"/assets/og-default.jpg"],
+        "articleSection": sec_name,
+        "contentLocation":[{"@type":"Place","name":g,"address":{"@type":"PostalAddress","addressCountry":"EG","addressRegion":g}} for g in govs_of(p)],
+        "author":{"@type":"Organization","name":D.SITE_NAME,"url":BASE+"/"},
+        "publisher":{"@type":"Organization","name":D.SITE_NAME,"url":BASE+"/",
+                     "logo":{"@type":"ImageObject","url":BASE+"/assets/logo.png","width":512,"height":512}}
+    }
+    crumb = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+        {"@type":"ListItem","position":1,"name":"الرئيسية","item":BASE+"/"},
+        {"@type":"ListItem","position":2,"name":gov_name,"item":f"{BASE}/gov/{gov_slug}/"},
+        {"@type":"ListItem","position":3,"name":p["title"],"item":url}]}
+    extra = ('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>'
+             + '<script type="application/ld+json">' + json.dumps(crumb, ensure_ascii=False) + '</script>')
+    page(path, f"{p['title']} — {D.SITE_NAME}", desc[:160], body, og_type="article",
+         image=cover_of(p), extra=extra, published=dt.isoformat(), section=sec_name)
+
+def build_gov(gov, posts):
+    name, slug, region = gov
+    mine = [p for p in posts if name in govs_of(p)]
+    latest = "".join(card_li(p) for p in mine[:24])
+    others = "".join(f'<a href="/gov/{s}/">{esc(n)}</a>' for n,s,_ in D.GOVERNORATES if s != slug)
+    body = f"""<main><div class="wrap">
+  <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/governorates/">المحافظات</a> › {esc(name)}</div>
+  <h1 class="sec-title" style="font-size:28px;margin-top:14px">أخبار {esc(name)}</h1>
+  <div class="cols">
+    <section><ul class="list">{latest or '<p class="empty">لا توجد أخبار منشورة عن هذه المحافظة بعد.</p>'}</ul></section>
+    <aside><div class="panel"><h3>محافظات أخرى</h3><div class="gov-grid">{others}</div></div></aside>
+  </div>
+</div></main>"""
+    title = f"أخبار {name} — {D.SITE_NAME}"
+    desc = f"آخر أخبار محافظة {name}: أخبار المحليات والخدمات والأحداث في {name}، منشورة على صدى الجمهورية."
+    extra = f'<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"CollectionPage","name":title,"url":BASE+f"/gov/{slug}/","inLanguage":"ar"}, ensure_ascii=False)}</script>'
+    page(f"/gov/{slug}/", title, desc, body, extra=extra, active="/governorates/")
+
+def build_section(sec, posts):
+    name, slug = sec
+    mine = [p for p in posts if p.get("section") == name]
+    latest = "".join(card_li(p) for p in mine[:24])
+    body = f"""<main><div class="wrap">
+  <div class="crumbs"><a href="/">الرئيسية</a> › {esc(name)}</div>
+  <h1 class="sec-title" style="font-size:28px;margin-top:14px">{esc(name)}</h1>
+  <ul class="list">{latest or '<p class="empty">لا توجد أخبار في هذا القسم بعد.</p>'}</ul>
+</div></main>"""
+    page(f"/section/{slug}/", f"{name} — {D.SITE_NAME}", f"أخبار {name} في محافظات مصر من {D.SITE_NAME}.", body, active=f"/section/{slug}/")
+
+def build_gov_index(posts):
+    counts = {}
+    for p in posts:
+        for g in govs_of(p):
+            counts[g] = counts.get(g, 0) + 1
+    regions = {}
+    for g in D.GOVERNORATES:
+        regions.setdefault(g[2], []).append(g)
+    html_parts = []
+    for region, govs in regions.items():
+        cards = "".join(f'<a class="gov-card" href="/gov/{s}/"><b>{esc(n)}</b><span>{ar_num(counts.get(n,0))} خبر</span></a>' for n,s,_ in govs)
+        html_parts.append(f'<div class="region-title">{esc(region)}</div><div class="gov-index">{cards}</div>')
+    body = f"""<main><div class="wrap">
+  <div class="crumbs"><a href="/">الرئيسية</a> › المحافظات</div>
+  <h1 class="sec-title" style="font-size:28px;margin-top:14px">أخبار المحافظات</h1>
+  <p style="color:var(--muted);margin:0 0 20px">اختر المحافظة لعرض آخر أخبارها.</p>
+  {''.join(html_parts)}
+</div></main>"""
+    page("/governorates/", f"أخبار المحافظات — {D.SITE_NAME}",
+         "أخبار جميع محافظات مصر مرتبة حسب المحافظة على صدى الجمهورية.", body, active="/governorates/")
+
+def build_about():
+    body = f"""<main><div class="wrap">
+  <div class="crumbs"><a href="/">الرئيسية</a> › من نحن</div>
+  <h1 class="sec-title" style="font-size:28px;margin-top:14px">من نحن</h1>
+  <div class="article-body" style="max-width:760px">
+    <p>«صدى الجمهورية» موقع إخباري مصري يتابع أخبار المحافظات والأحداث المحلية في جميع محافظات مصر، وينشر الأخبار اليومية مع ذكر مصادرها.</p>
+    <p>يعتمد الموقع على الأخبار المنشورة في المصادر الصحفية والمحلية، ويذكر رابط المصدر في نهاية كل خبر حتى يستطيع القارئ الرجوع إليه.</p>
+    <p>للتواصل: <a href="mailto:{D.EDITOR_EMAIL}">{D.EDITOR_EMAIL}</a></p>
+  </div>
+</div></main>"""
+    page("/about/", f"من نحن — {D.SITE_NAME}", "عن موقع صدى الجمهورية وأسلوب تحريره للأخبار.", body)
+
+def build_sitemap(posts):
+    urls = [("/", posts[0]["date"] if posts else None, "daily", "1.0"),
+            ("/governorates/", posts[0]["date"] if posts else None, "daily", "0.8"),
+            ("/about/", None, "monthly", "0.3")]
+    urls += [(f"/section/{s}/", None, "daily", "0.6") for _,s in ALL_SECTIONS]
+    urls += [(f"/gov/{s}/", None, "daily", "0.6") for _,s,_ in D.GOVERNORATES]
+    urls += [(f"/news/{p['slug']}/", p["date"], "weekly", "0.9") for p in posts]
+    items = []
+    for path, lastmod, freq, pri in urls:
+        lm = f"<lastmod>{parse_dt(lastmod).date().isoformat()}</lastmod>" if lastmod else ""
+        items.append(f"<url><loc>{BASE}{path}</loc>{lm}<changefreq>{freq}</changefreq><priority>{pri}</priority></url>")
+    xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{"".join(items)}</urlset>'
+    write("/sitemap.xml", xml)
+
+def build_rss(posts):
+    items = ""
+    for p in posts[:40]:
+        dt = parse_dt(p["date"])
+        link = f"{BASE}/news/{p['slug']}/"
+        items += f"""<item><title>{esc(p['title'])}</title><link>{link}</link><guid isPermaLink="true">{link}</guid>
+<pubDate>{dt.strftime('%a, %d %b %Y %H:%M:%S %z')}</pubDate><description>{esc(p.get('dek') or plain(' '.join(p.get('body',[]))[:180]))}</description></item>"""
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>{esc(D.SITE_NAME)}</title><link>{BASE}/</link>
+<description>{esc(D.SITE_DESC)}</description><language>ar</language>{items}</channel></rss>"""
+    write("/rss.xml", xml)
+
+def build_robots():
+    write("/robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
+
+def build_404():
+    body = """<main><div class="wrap" style="text-align:center;padding:60px 0">
+  <h1 class="sec-title" style="justify-content:center;font-size:30px">الصفحة غير موجودة</h1>
+  <p style="color:var(--muted)">الصفحة التي تبحث عنها غير متاحة. <a href="/" style="color:var(--red)">العودة للرئيسية</a></p>
+</div></main>"""
+    page("/404.html", f"الصفحة غير موجودة — {D.SITE_NAME}", "الصفحة غير موجودة.", body)
+
+def main():
+    posts = load_posts()
+    for p in posts:
+        if "section" not in p:
+            p["section"] = "أخبار"
+        if "governorate" not in p:
+            p["governorate"] = "مصر"
+    set_sections(posts)
+    build_home(posts)
+    for p in posts:
+        build_article(p, posts)
+    for g in D.GOVERNORATES:
+        build_gov(g, posts)
+    for s in ALL_SECTIONS:
+        build_section(s, posts)
+    build_gov_index(posts)
+    build_about()
+    build_sitemap(posts)
+    build_rss(posts)
+    build_robots()
+    build_404()
+    print(f"built {len(posts)} posts")
+
+if __name__ == "__main__":
+    main()

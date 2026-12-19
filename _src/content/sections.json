@@ -1,0 +1,15 @@
+[
+  {"name": "أخبار المحافظات", "slug": "governorates-news"},
+  {"name": "الأخبار المحلية", "slug": "local"},
+  {"name": "أخبار الحوادث", "slug": "accidents"},
+  {"name": "أخبار الوفيات", "slug": "obituaries"},
+  {"name": "أخبار الوزارات", "slug": "ministries"},
+  {"name": "الأخبار الدولية والعالمية", "slug": "world"},
+  {"name": "التقارير الإخبارية", "slug": "news-reports"},
+  {"name": "التقارير الصحفية", "slug": "press-reports"},
+  {"name": "المقالات الصحفية", "slug": "opinion"},
+  {"name": "الحوارات الصحفية", "slug": "interviews"},
+  {"name": "التحقيقات الصحفية", "slug": "investigations"},
+  {"name": "أخبار المشاهير والفن", "slug": "arts-celebrities"},
+  {"name": "أخبار الرياضة", "slug": "sports"}
+]
