@@ -23,28 +23,38 @@ from build import load_posts, parse_dt, ar_date, slot_of  # noqa: E402
 SLOT_AR = {"morning": "بوليتين الصبح", "noon": "بوليتين الظهر", "evening": "بوليتين المساء"}
 
 
-def script_text(posts, now):
-    lines = [f"{SLOT_AR[slot_of(now)]} — صدى الجمهورية — {ar_date(now)}", ""]
-    lines.append("أهلاً بيكم في بوليتين صدى الجمهورية، معاكم أخبار النهاردة "
-                 f"{ar_date(now).split('،')[-1] if '،' in ar_date(now) else ar_date(now)}.")
-    lines.append("")
-    for i, p in enumerate(posts, 1):
-        g = D.GOV_BY_NAME.get(p.get("governorate"), ("مصر", "", ""))[0]
-        lines.append(f"[{i} — {p.get('section', 'أخبار')} / {g}]")
-        lines.append(f"العنوان: {p['title']}")
-        if p.get("dek"):
-            lines.append(f"الملخص: {p['dek']}")
+def script_text(posts, now, max_words=155):
+    """Spoken script (Egyptian anchor prose) plus a reference sheet for checking."""
+    day_ar = ar_date(now)
+    spoken = [f"أهلاً بيكم في بوليتين صدى الجمهورية، معاكم أخبار النهاردة {day_ar}."]
+    used = []
+    for p in posts:
+        gov = D.GOV_BY_NAME.get(p.get("governorate"), ("مصر", "", ""))[0]
+        dek = (p.get("dek") or p.get("title", "")).strip().rstrip(".")
+        sec = p.get("section") or ""
+        multi = len(p.get("governorates") or []) > 1
+        if gov not in ("مصر", "") and not multi:
+            line = f"وفي {gov}، {dek}."
+        else:
+            line = f"{dek}."
+        if sum(len(x.split()) for x in spoken) + len(line.split()) > max_words:
+            break
+        spoken.append(line)
+        used.append(p)
+    spoken.append("ده كان بوليتين صدى الجمهورية، وتقدر تتابع كل الأخبار على الموقع. نشوفكم في بوليتين تاني.")
+    words = sum(len(x.split()) for x in spoken)
+    read = "\n".join(spoken)
+    ref = [f"{SLOT_AR[slot_of(now)]} — {day_ar}", f"كلمات: {words} — زمن القراءة المتوقع: {round(words / 145 * 60)} ثانية", "", "--- اقرأ ده ---", read, "", "--- للتحقق فقط (ما تقرأهوش) ---"]
+    for i, p in enumerate(used, 1):
         src = (p.get("sources") or [{}])[0]
-        if src.get("title"):
-            lines.append(f"المصدر: {src.get('title')} — {src.get('url', '')}")
-        lines.append("")
-    lines.append("ده كان بوليتين صدى الجمهورية، وتقدر تتابع كل الأخبار على الموقع. نشوفكم في بوليتين تاني.")
-    return "\n".join(lines)
+        ref.append(f"{i}. {p['title']} | {p.get('section','')} | {D.GOV_BY_NAME.get(p.get('governorate'), ('مصر','',''))[0]} | {src.get('title','')} {src.get('url','')}")
+    return "\n".join(ref), read, words
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--top", type=int, default=6)
+    ap.add_argument("--max-words", type=int, default=155)
     ap.add_argument("--audio", default=None)
     ap.add_argument("--date", default=None)
     ap.add_argument("--no-push", action="store_true")
@@ -58,11 +68,11 @@ def main():
     if not posts:
         print("no items published for", day)
         return
-    text = script_text(posts, now)
+    text, read, words = script_text(posts, now, a.max_words)
     out = Path(f"/tmp/bulletin-{day.isoformat()}-{slot_of(now)}.txt")
     out.write_text(text, encoding="utf-8")
     print(text)
-    print(f"\n--- script saved: {out} ({len(text.split())} words, ~{round(len(text.split())/145, 1)} min read)")
+    print(f"\n--- script saved: {out} ({words} spoken words, ~{round(words / 145 * 60)}s read)")
 
     if not a.audio:
         print("\nwaiting for the recorded MP3; publish it with: "
