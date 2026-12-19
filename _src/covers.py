@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Generate branded 1200x675 cover images for articles."""
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 FONT_VF = HERE / "fonts" / "Cairo-VF.ttf"
@@ -69,9 +69,18 @@ def make_cover(out_path, title, gov="", section="", date_str="", w=1200, h=675, 
             int(INK[0] + (INK2[0]-INK[0])*t),
             int(INK[1] + (INK2[1]-INK[1])*t),
             int(INK[2] + (INK2[2]-INK[2])*t)))
-    for x in range(-h, w, 52):
-        d.line([(x, h), (x + h, 0)], fill=(255, 255, 255), width=1)
-    d.rectangle([w-14, 0, w, h], fill=RED)
+    # soft gold glow (top-right) for a premium, intentional surface
+    glow = Image.new("L", (w, h), 0)
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse([w-620, -360, w+240, 500], fill=54)
+    gd.ellipse([w-300, -180, w+120, 240], fill=46)
+    glow = glow.filter(ImageFilter.GaussianBlur(150))
+    img = Image.composite(Image.new("RGB", (w, h), GOLD), img, glow)
+    d = ImageDraw.Draw(img)
+    # fine gold hairlines
+    d.line([(w*0.30, h*0.80), (w-60, h*0.80)], fill=(120, 96, 26), width=1)
+    d.line([(w*0.52, h*0.845), (w-60, h*0.845)], fill=(78, 62, 18), width=1)
+    d.rectangle([w-10, 0, w, h], fill=RED)
     _right(d, w-60, 38, "صدى الجمهورية", _font("Bold", 36), GOLD)
     if date_str:
         d.text((60, 48), _shape(date_str), font=_font("Regular", 22), fill=MUTED)

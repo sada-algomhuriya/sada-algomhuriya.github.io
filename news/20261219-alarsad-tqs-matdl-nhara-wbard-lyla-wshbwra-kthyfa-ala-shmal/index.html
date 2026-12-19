@@ -95,14 +95,14 @@ main{padding:28px 0 44px}
 .cat-list li:last-child{border-bottom:0}
 .cat-list span{color:var(--muted);font-size:13px}
 article.head{padding-bottom:8px}
-article.head h1{font-family:"Tajawal","Cairo",sans-serif;font-size:clamp(26px,3.4vw,42px);line-height:1.36;margin:12px 0 10px;font-weight:800;color:#fff}
+article.head h1{font-family:"Tajawal","Cairo",sans-serif;font-size:clamp(26px,3.4vw,42px);line-height:1.36;margin:10px 0 8px;font-weight:800;color:#fff}
 article.head .dek{font-size:19px;color:#c9c9cf;margin:0 0 14px;line-height:1.8}
 .crumbs{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:2px}
 .crumbs a{color:var(--gold)}
-figure.cover{margin:20px 0 28px}
+figure.cover{margin:14px 0 22px}
 figure.cover img{width:100%;border-radius:2px;border:1px solid var(--line)}
 figure.cover figcaption{font-size:12.5px;color:var(--muted);margin-top:8px}
-.article-body{max-width:760px;font-size:18.5px;line-height:2.05;color:#e8e8ea}
+.article-body{max-width:760px;margin-top:6px;font-size:18.5px;line-height:2.05;color:#e8e8ea}
 .article-body p{margin:0 0 20px}
 .article-body h2{font-family:"Tajawal","Cairo",sans-serif;font-size:24px;margin:34px 0 14px;line-height:1.4;color:var(--gold2)}
 .article-body h3{font-size:20px;margin:26px 0 12px;color:var(--gold2)}
@@ -146,6 +146,8 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
 @media(max-width:620px){
   body{font-size:16px}
   .brand .ar{font-size:28px}
+  .lead .cover{aspect-ratio:2/1}
+  .lead h1{font-size:26px}
   .brand-side{display:none}
   .list li{grid-template-columns:1fr 96px;gap:10px}
   .list h3{font-size:16px}
@@ -174,7 +176,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
     <p class="dek">توقّع خبراء هيئة الأرصاد الجوية أن يسود اليوم السبت طقس معتدل إلى مائل للبرودة نهارًا على أغلب الأنحاء، بينما يكون باردًا إلى شديد البرودة ليلًا، وفق البيان الذي نشرته «ص</p>
     <div class="meta"><span>السبت ١٩ ديسمبر ٢٠٢٦</span><span class="dot"></span><span>٦:٣٠ ص</span><span class="dot"></span><span>أخبار المحافظات</span><span class="dot"></span><span>قراءة ١ دقيقة</span></div>
   </article>
-  <figure class="cover"><img src="/assets/covers/20261219-alarsad-tqs-matdl-nhara-wbard-lyla-wshbwra-kthyfa-ala-shmal.jpg?v=2458cc35" alt="الأرصاد: طقس معتدل نهارًا وبارد ليلًا وشبورة كثيفة على شمال البلاد صباح السبت" width="1200" height="675"><figcaption>الأرصاد: طقس معتدل نهارًا وبارد ليلًا وشبورة كثيفة على شمال البلاد صباح السبت — صدى الجمهورية</figcaption></figure>
+  <figure class="cover"><img src="/assets/covers/20261219-alarsad-tqs-matdl-nhara-wbard-lyla-wshbwra-kthyfa-ala-shmal.jpg?v=255b98a7" alt="الأرصاد: طقس معتدل نهارًا وبارد ليلًا وشبورة كثيفة على شمال البلاد صباح السبت" width="1200" height="675"><figcaption>الأرصاد: طقس معتدل نهارًا وبارد ليلًا وشبورة كثيفة على شمال البلاد صباح السبت — صدى الجمهورية</figcaption></figure>
   <div class="article-body"><p>توقّع خبراء هيئة الأرصاد الجوية أن يسود اليوم السبت طقس معتدل إلى مائل للبرودة نهارًا على أغلب الأنحاء، بينما يكون باردًا إلى شديد البرودة ليلًا، وفق البيان الذي نشرته «صدى البلد» صباح اليوم.</p>
 <h2>شبورة كثيفة على شمال البلاد</h2>
 <p>تشهد الساعات الأولى من الصباح شبورة مائية قد تكون كثيفة أحيانًا على بعض الطرق المؤدية من وإلى شمال البلاد، وتمتد إلى القاهرة الكبرى ومدن القناة ووسط سيناء وشمال الصعيد، مع احتمال انخفاض الرؤية الأفقية في بعض المناطق، وهو ما يستوجب تخفيف السرعات على الطرق السريعة.</p>
@@ -191,7 +193,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
     <a href="https://t.me/share/url?url=https%3A%2F%2Fsada-algomhuriya.github.io%2Fnews%2F20261219-alarsad-tqs-matdl-nhara-wbard-lyla-wshbwra-kthyfa-ala-shmal%2F&text=%D8%A7%D9%84%D8%A3%D8%B1%D8%B5%D8%A7%D8%AF%3A%20%D8%B7%D9%82%D8%B3%20%D9%85%D8%B9%D8%AA%D8%AF%D9%84%20%D9%86%D9%87%D8%A7%D8%B1%D9%8B%D8%A7%20%D9%88%D8%A8%D8%A7%D8%B1%D8%AF%20%D9%84%D9%8A%D9%84%D9%8B%D8%A7%20%D9%88%D8%B4%D8%A8%D9%88%D8%B1%D8%A9%20%D9%83%D8%AB%D9%8A%D9%81%D8%A9%20%D8%B9%D9%84%D9%89%20%D8%B4%D9%85%D8%A7%D9%84%20%D8%A7%D9%84%D8%A8%D9%84%D8%A7%D8%AF%20%D8%B5%D8%A8%D8%A7%D8%AD%20%D8%A7%D9%84%D8%B3%D8%A8%D8%AA" target="_blank" rel="noopener">تيليجرام</a>
     <a href="/gov/egypt/">المزيد عن مصر</a>
   </div>
-  <div class="related"><h2 class="sec-title">اقرأ أيضًا</h2><div class="grid"><div><a href="/news/20261219-alywm-anqtaa-wdaf-almyah-fy-3-mhafzat-almwaayd-walmnatq/"><div class="thumb"><img src="/assets/covers/20261219-alywm-anqtaa-wdaf-almyah-fy-3-mhafzat-almwaayd-walmnatq.jpg?v=6c0067af" alt="اليوم.. انقطاع وضعف المياه في ٣ محافظات.. المواعيد والمناطق" loading="lazy" width="600" height="338"></div><h3><a href="/news/20261219-alywm-anqtaa-wdaf-almyah-fy-3-mhafzat-almwaayd-walmnatq/">اليوم.. انقطاع وضعف المياه في ٣ محافظات.. المواعيد والمناطق</a></h3></a></div></div></div>
+  <div class="related"><h2 class="sec-title">اقرأ أيضًا</h2><div class="grid"><div><a href="/news/20261219-alywm-anqtaa-wdaf-almyah-fy-3-mhafzat-almwaayd-walmnatq/"><div class="thumb"><img src="/assets/covers/20261219-alywm-anqtaa-wdaf-almyah-fy-3-mhafzat-almwaayd-walmnatq.jpg?v=1859c686" alt="اليوم.. انقطاع وضعف المياه في ٣ محافظات.. المواعيد والمناطق" loading="lazy" width="600" height="338"></div><h3><a href="/news/20261219-alywm-anqtaa-wdaf-almyah-fy-3-mhafzat-almwaayd-walmnatq/">اليوم.. انقطاع وضعف المياه في ٣ محافظات.. المواعيد والمناطق</a></h3></a></div></div></div>
 </div></main><footer class="site"><div class="wrap">
   <div class="cols3">
     <div>
