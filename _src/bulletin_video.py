@@ -93,8 +93,8 @@ def card_intro(bg, when):
     d = ImageDraw.Draw(img)
     paste_logo(img, 230, center=W // 2, top=300)
     f_t = font(74)
-    rtl(d, (W // 2, 640), "بوليتين صدى الجمهورية", f_t, WHITE, anchor="ma")
-    bb = d.textbbox((W // 2, 640), "بوليتين صدى الجمهورية", font=f_t, anchor="ma", direction="rtl", language="ar")
+    rtl(d, (W // 2, 640), "نشرة صدى الجمهورية", f_t, WHITE, anchor="ma")
+    bb = d.textbbox((W // 2, 640), "نشرة صدى الجمهورية", font=f_t, anchor="ma", direction="rtl", language="ar")
     d.line([(W // 2 - 130, bb[3] + 30), (W // 2 + 130, bb[3] + 30)], fill=GOLD, width=4)
     rtl(d, (W // 2, 780), ar_date(when), font(42), GOLD2, anchor="ma")
     rtl(d, (W // 2, 860), "أخبار مصر والمحافظات — كل خبر بمصدره", font(34), MUTED, anchor="ma")
@@ -160,6 +160,7 @@ def main():
     ap.add_argument("--date", default=None)
     ap.add_argument("--out", required=True)
     ap.add_argument("--top", type=int, default=6)
+    ap.add_argument("--before", default=None, help="ISO datetime: only posts published at or before this moment")
     ap.add_argument("--intro", type=float, default=3.2)
     ap.add_argument("--outro", type=float, default=4.0)
     a = ap.parse_args()
@@ -172,7 +173,10 @@ def main():
                                capture_output=True, text=True).stdout.strip())
     tz = datetime.timezone(datetime.timedelta(hours=2))
     when = datetime.datetime.fromisoformat(a.date).replace(tzinfo=tz) if a.date else datetime.datetime.now(tz)
-    posts = [p for p in load_posts() if parse_dt(p["date"]).astimezone(tz).date() == when.date()][: a.top]
+    cut = datetime.datetime.fromisoformat(a.before).replace(tzinfo=tz) if a.before else None
+    posts = [p for p in load_posts()
+             if parse_dt(p["date"]).astimezone(tz).date() == when.date()
+             and (cut is None or parse_dt(p["date"]).astimezone(tz) <= cut)][: a.top]
     if not posts:
         sys.exit("no posts for that date")
 

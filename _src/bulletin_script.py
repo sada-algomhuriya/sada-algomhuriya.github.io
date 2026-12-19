@@ -12,7 +12,7 @@ def main():
     tz = datetime.timezone(datetime.timedelta(hours=2))
     today = datetime.datetime.fromisoformat(day).date() if day else datetime.datetime.now(tz).date()
     posts = [p for p in load_posts() if parse_dt(p["date"]).astimezone(tz).date() == today]
-    print(f"بوليتين صدى الجمهورية — {ar_date(datetime.datetime(today.year, today.month, today.day, tzinfo=tz))}")
+    print(f"نشرة صدى الجمهورية — {ar_date(datetime.datetime(today.year, today.month, today.day, tzinfo=tz))}")
     print(f"عدد المواد: {len(posts)}\n")
     for i, p in enumerate(posts, 1):
         g = D.GOV_BY_NAME.get(p.get("governorate"), ("مصر", "", ""))[0]

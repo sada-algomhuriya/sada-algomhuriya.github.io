@@ -1,6 +1,6 @@
 <main class="studio-page"><div class="wrap">
   <h1 class="studio-h1">استوديو صدى الجمهورية</h1>
-  <p class="studio-sub">بوليتين الأخبار اليومي بالصوت — يُحدَّث كل يوم</p>
+  <p class="studio-sub">نشرة الأخبار اليومية بالصوت — تُحدَّث كل يوم</p>
   <div class="stage">
     <div class="stage-glow"></div>
     <div class="stage-top">
@@ -54,7 +54,7 @@
       </svg>
     </div>
     <div class="eq" id="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    <div class="stage-cap"><span class="cap-live">بوليتين اليوم</span> <span id="capDate">%%CUR_LABEL%%</span></div>
+    <div class="stage-cap"><span class="cap-live">نشرة صدى الجمهورية</span> <span id="capDate">%%CUR_LABEL%%</span></div>
   </div>
 
   <div class="player">
@@ -70,16 +70,16 @@
   </section>
 
   <section class="studio-block">
-    <h2 class="sec-title">عناوين بوليتين اليوم</h2>
+    <h2 class="sec-title">عناوين النشرة</h2>
     <ul class="list studio-heads">%%HEADLINES%%</ul>
   </section>
 
   <section class="studio-block">
-    <h2 class="sec-title">أرشيف البوليتين</h2>
+    <h2 class="sec-title">أرشيف النشرات</h2>
     <ul class="bd-archive">%%ARCHIVE%%</ul>
   </section>
 
-  <p class="studio-note">البوليتين يُسجَّل بصوت مذيع عربي كل يوم. الأصوات والتعليقات في البوليتين من إعداد تحرير صدى الجمهورية، ولا تُنشر فيه أي مادة صوتية بغير صوت المذيع.</p>
+  <p class="studio-note">النشرة تُسجَّل بصوت مذيع عربي كل يوم. الأصوات والتعليقات في النشرة من إعداد تحرير صدى الجمهورية، ولا تُنشر فيها أي مادة صوتية بغير صوت المذيع.</p>
 </div></main>
 
 <script id="bd-data" type="application/json">%%BD_JSON%%</script>
@@ -113,8 +113,8 @@
     aud.addEventListener('play', function(){ if (!vid.paused) vid.pause(); });
   }
   aud.addEventListener('play', function(){ btn.textContent = '❚❚ إيقاف مؤقت'; eq.classList.add('playing'); st.textContent = 'يُشغَّل الآن'; });
-  aud.addEventListener('pause', function(){ btn.textContent = '▶ تشغيل بوليتين اليوم'; eq.classList.remove('playing'); st.textContent = 'متوقف'; });
-  aud.addEventListener('ended', function(){ btn.textContent = '▶ إعادة التشغيل'; eq.classList.remove('playing'); st.textContent = 'انتهى البوليتين'; });
-  aud.addEventListener('error', function(){ if (aud.getAttribute('src')) st.textContent = 'تسجيل البوليتين غير متاح الآن'; });
+  aud.addEventListener('pause', function(){ btn.textContent = '▶ تشغيل النشرة'; eq.classList.remove('playing'); st.textContent = 'متوقف'; });
+  aud.addEventListener('ended', function(){ btn.textContent = '▶ إعادة التشغيل'; eq.classList.remove('playing'); st.textContent = 'انتهت النشرة'; });
+  aud.addEventListener('error', function(){ if (aud.getAttribute('src')) st.textContent = 'تسجيل النشرة غير متاح الآن'; });
 })();
 </script>

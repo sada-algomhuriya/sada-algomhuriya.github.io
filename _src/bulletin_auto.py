@@ -20,14 +20,14 @@ sys.path.insert(0, str(ROOT / "_src"))
 import data as D  # noqa: E402
 from build import load_posts, parse_dt, ar_date, slot_of  # noqa: E402
 
-SLOT_AR = {"morning": "بوليتين الصبح", "noon": "بوليتين الظهر",
-           "evening": "بوليتين المساء", "night": "بوليتين الليل"}
+SLOT_AR = {"morning": "نشرة الصبح", "noon": "نشرة الظهر",
+           "evening": "نشرة المساء", "night": "نشرة الليل"}
 
 
 def script_text(posts, now, max_words=155):
     """Spoken script (Egyptian anchor prose) plus a reference sheet for checking."""
     day_ar = ar_date(now)
-    spoken = [f"أهلاً بيكم في بوليتين صدى الجمهورية، معاكم أخبار النهاردة {day_ar}."]
+    spoken = [f"أهلاً بيكم في نشرة صدى الجمهورية، معاكم أخبار النهاردة {day_ar}."]
     used = []
     for p in posts:
         gov = D.GOV_BY_NAME.get(p.get("governorate"), ("مصر", "", ""))[0]
@@ -42,7 +42,7 @@ def script_text(posts, now, max_words=155):
             break
         spoken.append(line)
         used.append(p)
-    spoken.append("ده كان بوليتين صدى الجمهورية، وتقدر تتابع كل الأخبار على الموقع. نشوفكم في بوليتين تاني.")
+    spoken.append("ده كان نشرة صدى الجمهورية، وتقدر تتابع كل الأخبار على الموقع. نشوفكم في نشرة تانية.")
     words = sum(len(x.split()) for x in spoken)
     read = "\n".join(spoken)
     ref = [f"{SLOT_AR[slot_of(now)]} — {day_ar}", f"كلمات: {words} — زمن القراءة المتوقع: {round(words / 145 * 60)} ثانية", "", "--- اقرأ ده ---", read, "", "--- للتحقق فقط (ما تقرأهوش) ---"]

@@ -93,7 +93,7 @@ def main():
     if a.no_push:
         print("not pushed (--no-push)")
         return
-    P.push(f"بوليتين {day} {slot}")
+    P.push(f"نشرة {day} {slot}")
 
 
 if __name__ == "__main__":

@@ -672,8 +672,8 @@ def build_gov_index(posts):
     page("/governorates/", f"أخبار المحافظات — {D.SITE_NAME}",
          "أخبار جميع محافظات مصر مرتبة حسب المحافظة على صدى الجمهورية.", body, active="/governorates/")
 
-SLOT_LABELS = {"morning": "بوليتين الصبح", "noon": "بوليتين الظهر",
-               "evening": "بوليتين المساء", "night": "بوليتين الليل"}
+SLOT_LABELS = {"morning": "نشرة الصبح", "noon": "نشرة الظهر",
+               "evening": "نشرة المساء", "night": "نشرة الليل"}
 
 
 def slot_of(dt):
@@ -719,10 +719,10 @@ def bulletin_at(b, tz):
 
 def bulletin_title(b, tz):
     dt = bulletin_at(b, tz)
-    return f"{SLOT_LABELS.get(b.get('slot') or slot_of(dt), 'بوليتين')} — {ar_date(dt)}"
+    return f"{SLOT_LABELS.get(b.get('slot') or slot_of(dt), 'نشرة')} — {ar_date(dt)}"
 
 
-BULLETIN_BANNER = "بوليتين اليوم بالصوت — عناوين الأخبار بصوت المذيع"
+BULLETIN_BANNER = "نشرة صدى الجمهورية بالصوت — عناوين الأخبار بصوت المذيع"
 
 
 def set_bulletin_banner():
@@ -735,9 +735,9 @@ def set_bulletin_banner():
     cur = bds[0]
     if cur.get("date") == today:
         dt = bulletin_at(cur, tz)
-        BULLETIN_BANNER = f"بوليتين اليوم جاهز — آخر تحديث {ar_time(dt)} — اضغط للاستماع"
+        BULLETIN_BANNER = f"نشرة صدى الجمهورية جاهزة — آخر تحديث {ar_time(dt)} — اضغط للاستماع"
     else:
-        BULLETIN_BANNER = "بوليتين اليوم قيد الإعداد — اسمع آخر بوليتين من الأرشيف"
+        BULLETIN_BANNER = "النشرة قيد الإعداد — اسمع آخر نشرة من الأرشيف"
 
 
 def build_studio(posts):
@@ -761,33 +761,33 @@ def build_studio(posts):
         arch += (f'<li><a href="/studio/?d={esc(b["date"])}&amp;t={esc(dt.strftime("%H%M"))}">'
                  f'<span>{esc(bulletin_title(b, tz))} · {ar_time(dt)}</span>{dur}</a></li>')
     if not arch:
-        arch = '<li><span class="empty">لم يُسجَّل بوليتين بعد. أول بوليتين يظهر هنا بعد نشره.</span></li>'
+        arch = '<li><span class="empty">لم تُسجَّل نشرة بعد. أول نشرة تظهر هنا بعد نشرها.</span></li>'
 
     nxt = {"morning": "٧:٠٠ صباحًا", "noon": "١:٠٠ ظهرًا",
            "evening": "٦:٠٠ مساءً", "night": "١٠:٠٠ مساءً"}[slot_of(now)]
     if cur is not None and cur.get("date") == today_iso:
         dt = bulletin_at(cur, tz)
-        state = f"بوليتين اليوم جاهز — آخر تحديث {ar_time(dt)}. اضغط للتشغيل."
+        state = f"نشرة صدى الجمهورية جاهزة — آخر تحديث {ar_time(dt)}. اضغط للتشغيل."
         src = "/assets/bulletin/" + cur["file"]
         disabled = ""
         btn_class = ""
-        btn_text = "▶ تشغيل بوليتين اليوم"
+        btn_text = "▶ تشغيل النشرة"
         cur_label = bulletin_title(cur, tz)
     elif cur is not None:
         dt = bulletin_at(cur, tz)
-        state = f"بوليتين الجاي {nxt} بتوقيت القاهرة. أحدث بوليتين متاح: {bulletin_title(cur, tz)} — {ar_time(dt)}."
+        state = f"النشرة الجاية {nxt} بتوقيت القاهرة. أحدث نشرة متاحة: {bulletin_title(cur, tz)} — {ar_time(dt)}."
         src = "/assets/bulletin/" + cur["file"]
         disabled = ""
         btn_class = ""
-        btn_text = "▶ تشغيل أحدث بوليتين"
+        btn_text = "▶ تشغيل أحدث نشرة"
         cur_label = bulletin_title(cur, tz)
     else:
-        state = "البوليتين بيتسجل مع كل دفعة أخبار — ٧:٠٠ صباحًا، ١:٠٠ ظهرًا، ٦:٠٠ مساءً، ١٠:٠٠ مساءً بتوقيت القاهرة، ويظهر هنا فور جاهزيته."
+        state = "النشرة بتتسجل مع كل دفعة أخبار — ٧:٠٠ صباحًا، ١:٠٠ ظهرًا، ٦:٠٠ مساءً، ١٠:٠٠ مساءً بتوقيت القاهرة، وتظهر هنا فور جاهزيتها."
         src = ""
         disabled = "disabled"
         btn_class = "pending"
-        btn_text = "البوليتين قيد الإعداد"
-        cur_label = f"بوليتين اليوم — {ar_date(now)}"
+        btn_text = "النشرة قيد الإعداد"
+        cur_label = f"نشرة صدى الجمهورية — {ar_date(now)}"
 
     vid_src = "/assets/bulletin/" + cur["video"] if (cur and cur.get("video")) else ""
     data = json.dumps([{"date": b.get("date"), "file": b.get("file"),
@@ -806,8 +806,8 @@ def build_studio(posts):
               .replace("%%VIDEO_SRC%%", esc(vid_src))
               .replace("%%VIDEO_HIDDEN%%", "" if vid_src else 'style="display:none"')
               .replace("%%BD_JSON%%", data))
-    page("/studio/", f"استوديو صدى الجمهورية — بوليتين اليوم | {D.SITE_NAME}",
-         "استوديو صدى الجمهورية: بوليتين الأخبار بالصوت، يتجدد مع كل دفعة أخبار، مع عناوين اليوم وأرشيف البوليتين.",
+    page("/studio/", f"استوديو صدى الجمهورية — نشرة اليوم | {D.SITE_NAME}",
+         "استوديو صدى الجمهورية: نشرة الأخبار بالصوت، تتجدد مع كل دفعة أخبار، مع عناوين اليوم وأرشيف النشرات.",
          body, active="/studio/")
 
 
