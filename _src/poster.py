@@ -149,8 +149,12 @@ def draw_poster(post, when, section, headline, figures, out, chip=None):
 
     # section / governorate chip
     chip = chip or chip_for(post, section)
-    f_chip = font(38)
-    cw = d.textlength(chip, font=f_chip) + 76
+    size = 38
+    f_chip = font(size)
+    while size > 22 and d.textlength(chip, font=f_chip, direction="rtl", language="ar") > 660:
+        size -= 2
+        f_chip = font(size)
+    cw = d.textlength(chip, font=f_chip, direction="rtl", language="ar") + 92
     top = 172
     d.rounded_rectangle([540 - cw / 2, top, 540 + cw / 2, top + 76], radius=38, fill=GOLD)
     rtl(d, (540, top + 38), chip, f_chip, (14, 20, 36), anchor="mm")
