@@ -85,9 +85,9 @@
   var eq = document.getElementById('eq');
   var st = document.getElementById('pstate');
   var cap = document.getElementById('capDate');
-  function find(d){ for (var i=0;i<data.length;i++){ if(data[i].date===d) return data[i]; } return null; }
-  var q = new URLSearchParams(location.search).get('d');
-  var cur = q ? find(q) : (data[0] || null);
+  function find(d,t){ for (var i=0;i<data.length;i++){ if(data[i].date===d && (!t || data[i].time===t)) return data[i]; } return null; }
+  var qs = new URLSearchParams(location.search), q = qs.get('d'), qt = qs.get('t');
+  var cur = q ? find(q, qt) : (data[0] || null);
   if (cur) {
     aud.src = '/assets/bulletin/' + cur.file;
     cap.textContent = cur.label || cur.date;

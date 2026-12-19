@@ -30,6 +30,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", required=True, help="path to the MP3 in the workspace box")
     ap.add_argument("--date", default=None, help="YYYY-MM-DD, default: today in Cairo")
+    ap.add_argument("--slot", default="auto", choices=["auto", "morning", "noon", "evening"],
+                    help="which bulletin of the day; auto picks from the clock")
     ap.add_argument("--label", default=None, help="Arabic label, default: Arabic date")
     ap.add_argument("--duration", default=None, help="display duration, e.g. 3:20")
     ap.add_argument("--no-push", action="store_true")
@@ -42,9 +44,14 @@ def main():
         sys.exit("unsupported audio type: " + src.suffix)
 
     tz = datetime.timezone(datetime.timedelta(hours=2))
-    day = a.date or datetime.datetime.now(tz).date().isoformat()
+    now = datetime.datetime.now(tz)
+    day = a.date or now.date().isoformat()
+    slot = a.slot
+    if slot == "auto":
+        h = now.hour
+        slot = "morning" if h < 11 else ("noon" if h < 16 else "evening")
     DEST.mkdir(parents=True, exist_ok=True)
-    name = day + src.suffix.lower()
+    name = f"{day}-{now.strftime('%H%M')}{src.suffix.lower()}"
     shutil.copyfile(src, DEST / name)
 
     bds = []
@@ -53,10 +60,20 @@ def main():
             bds = json.loads(CONTENT.read_text(encoding="utf-8"))
         except Exception:
             bds = []
-    bds = [b for b in bds if b.get("date") != day]
-    bds.append({"date": day, "file": name, "label": a.label or day,
-                "duration": a.duration or ""})
-    bds.sort(key=lambda b: b["date"], reverse=True)
+    bds = [b for b in bds if not (b.get("date") == day and (b.get("slot") or "") == slot)]
+    dur = a.duration or ""
+    if not dur:
+        try:
+            out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                  "-of", "default=nw=1:nk=1", str(src)],
+                                 capture_output=True, text=True)
+            secs = int(float(out.stdout.strip()))
+            dur = f"{secs // 60}:{secs % 60:02d}"
+        except Exception:
+            dur = ""
+    bds.append({"date": day, "slot": slot, "file": name, "at": now.isoformat(timespec="seconds"),
+                "label": a.label or "", "duration": dur})
+    bds.sort(key=lambda b: b.get("at") or b.get("date"), reverse=True)
     CONTENT.write_text(json.dumps(bds, ensure_ascii=False, indent=1), encoding="utf-8")
 
     subprocess.run([sys.executable, str(ROOT / "_src" / "build.py")], check=True)
@@ -64,7 +81,7 @@ def main():
     if a.no_push:
         print("not pushed (--no-push)")
         return
-    P.push(f"بوليتين {day}")
+    P.push(f"بوليتين {day} {slot}")
 
 
 if __name__ == "__main__":

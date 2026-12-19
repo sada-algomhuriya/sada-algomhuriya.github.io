@@ -530,7 +530,7 @@ def build_home(posts):
   <div class="sitecover"><img src="/assets/cover-strip.jpg" alt="صدى الجمهورية — أخبار مصر والمحافظات" width="1600" height="400"></div>
   <div class="homeflow">
   {hero}
-  <a class="studiobanner" href="/studio/"><span class="sbi">▶</span><span class="sbt"><b>استوديو صدى الجمهورية</b><span>بوليتين اليوم بالصوت — عناوين الأخبار بصوت المذيع</span></span></a>
+  <a class="studiobanner" href="/studio/"><span class="sbi">▶</span><span class="sbt"><b>استوديو صدى الجمهورية</b><span>{esc(BULLETIN_BANNER)}</span></span></a>
   </div>
   <div class="cols">
     <section>
@@ -669,6 +669,18 @@ def build_gov_index(posts):
     page("/governorates/", f"أخبار المحافظات — {D.SITE_NAME}",
          "أخبار جميع محافظات مصر مرتبة حسب المحافظة على صدى الجمهورية.", body, active="/governorates/")
 
+SLOT_LABELS = {"morning": "بوليتين الصبح", "noon": "بوليتين الظهر", "evening": "بوليتين المساء"}
+
+
+def slot_of(dt):
+    h = dt.hour
+    if h < 11:
+        return "morning"
+    if h < 16:
+        return "noon"
+    return "evening"
+
+
 def load_bulletins():
     f = CONTENT.parent / "bulletins.json"
     if not f.exists():
@@ -677,56 +689,102 @@ def load_bulletins():
         d = json.loads(f.read_text(encoding="utf-8"))
     except Exception:
         return []
-    d.sort(key=lambda b: b.get("date", ""), reverse=True)
+    tz = datetime.timezone(datetime.timedelta(hours=2))
+
+    def key(b):
+        if b.get("at"):
+            try:
+                return datetime.datetime.fromisoformat(b["at"])
+            except Exception:
+                pass
+        return datetime.datetime.fromisoformat(b.get("date", "2000-01-01")).replace(tzinfo=tz)
+    d.sort(key=key, reverse=True)
     return d
+
+
+def bulletin_at(b, tz):
+    if b.get("at"):
+        try:
+            return datetime.datetime.fromisoformat(b["at"]).astimezone(tz)
+        except Exception:
+            pass
+    return datetime.datetime.fromisoformat(b["date"]).replace(tzinfo=tz)
+
+
+def bulletin_title(b, tz):
+    dt = bulletin_at(b, tz)
+    return f"{SLOT_LABELS.get(b.get('slot') or slot_of(dt), 'بوليتين')} — {ar_date(dt)}"
+
+
+BULLETIN_BANNER = "بوليتين اليوم بالصوت — عناوين الأخبار بصوت المذيع"
+
+
+def set_bulletin_banner():
+    global BULLETIN_BANNER
+    tz = datetime.timezone(datetime.timedelta(hours=2))
+    today = datetime.datetime.now(tz).date().isoformat()
+    bds = load_bulletins()
+    if not bds:
+        return
+    cur = bds[0]
+    if cur.get("date") == today:
+        dt = bulletin_at(cur, tz)
+        BULLETIN_BANNER = f"بوليتين اليوم جاهز — آخر تحديث {ar_time(dt)} — اضغط للاستماع"
+    else:
+        BULLETIN_BANNER = "بوليتين اليوم قيد الإعداد — اسمع آخر بوليتين من الأرشيف"
 
 
 def build_studio(posts):
     tz = datetime.timezone(datetime.timedelta(hours=2))
-    today = datetime.datetime.now(tz).date()
-    today_iso = today.isoformat()
+    now = datetime.datetime.now(tz)
+    today_iso = now.date().isoformat()
     bds = load_bulletins()
-    cur = next((b for b in bds if b.get("date") == today_iso), bds[0] if bds else None)
-    heads = [p for p in posts if parse_dt(p["date"]).astimezone(tz).date() == today]
+    todays = [b for b in bds if b.get("date") == today_iso]
+    cur = bds[0] if bds else None
+    heads = [p for p in posts if parse_dt(p["date"]).astimezone(tz).date() == now.date()]
     if not heads:
         heads = posts[:8]
     hl = "".join(f'<li><a href="/news/{p["slug"]}/">{esc(p["title"])}</a></li>' for p in heads[:8])
     if not hl:
         hl = '<li><span class="empty">لا توجد عناوين منشورة اليوم بعد.</span></li>'
+
     arch = ""
     for b in bds:
-        lab = b.get("label") or ar_date(datetime.datetime.fromisoformat(b["date"]).replace(tzinfo=tz))
+        dt = bulletin_at(b, tz)
         dur = f'<span class="dur">{esc(b["duration"])}</span>' if b.get("duration") else ""
-        arch += f'<li><a href="/studio/?d={esc(b["date"])}"><span>{esc(lab)}</span>{dur}</a></li>'
+        arch += (f'<li><a href="/studio/?d={esc(b["date"])}&amp;t={esc(dt.strftime("%H%M"))}">'
+                 f'<span>{esc(bulletin_title(b, tz))} · {ar_time(dt)}</span>{dur}</a></li>')
     if not arch:
         arch = '<li><span class="empty">لم يُسجَّل بوليتين بعد. أول بوليتين يظهر هنا بعد نشره.</span></li>'
-    if cur is None:
-        state = "يُسجَّل البوليتين يوميًا الساعة ٧:٠٠ صباحًا و٦:٠٠ مساءً بتوقيت القاهرة، ويظهر هنا فور جاهزيته."
-        src = ""
-        disabled = "disabled"
-        btn_class = "pending"
-        btn_text = "البوليتين قيد الإعداد"
-    elif cur.get("date") == today_iso:
-        state = "بوليتين اليوم جاهز — اضغط للتشغيل."
+
+    nxt = {"morning": "٧:٠٠ صباحًا", "noon": "١:٠٠ ظهرًا", "evening": "٦:٠٠ مساءً"}[slot_of(now)]
+    if cur is not None and cur.get("date") == today_iso:
+        dt = bulletin_at(cur, tz)
+        state = f"بوليتين اليوم جاهز — آخر تحديث {ar_time(dt)}. اضغط للتشغيل."
         src = "/assets/bulletin/" + cur["file"]
         disabled = ""
         btn_class = ""
         btn_text = "▶ تشغيل بوليتين اليوم"
-    else:
-        lab = cur.get("label") or ar_date(datetime.datetime.fromisoformat(cur["date"]).replace(tzinfo=tz))
-        state = f"بوليتين اليوم لم يُجهَّز بعد. أحدث بوليتين متاح: {lab}."
+        cur_label = bulletin_title(cur, tz)
+    elif cur is not None:
+        dt = bulletin_at(cur, tz)
+        state = f"بوليتين الجاي {nxt} بتوقيت القاهرة. أحدث بوليتين متاح: {bulletin_title(cur, tz)} — {ar_time(dt)}."
         src = "/assets/bulletin/" + cur["file"]
         disabled = ""
         btn_class = ""
         btn_text = "▶ تشغيل أحدث بوليتين"
-    if cur is not None and cur.get("date") == today_iso:
-        cur_label = cur.get("label") or ar_date(today)
-    elif cur is not None:
-        cur_label = cur.get("label") or ar_date(datetime.datetime.fromisoformat(cur["date"]).replace(tzinfo=tz))
+        cur_label = bulletin_title(cur, tz)
     else:
-        cur_label = ar_date(today)
+        state = "البوليتين بيتسجل مع كل دفعة أخبار — ٧:٠٠ صباحًا و١:٠٠ ظهرًا و٦:٠٠ مساءً بتوقيت القاهرة، ويظهر هنا فور جاهزيته."
+        src = ""
+        disabled = "disabled"
+        btn_class = "pending"
+        btn_text = "البوليتين قيد الإعداد"
+        cur_label = f"بوليتين اليوم — {ar_date(now)}"
+
     data = json.dumps([{"date": b.get("date"), "file": b.get("file"),
-                        "label": b.get("label") or b.get("date")} for b in bds], ensure_ascii=False)
+                        "time": bulletin_at(b, tz).strftime("%H%M"),
+                        "label": bulletin_title(b, tz)} for b in bds], ensure_ascii=False)
     tpl = (CONTENT.parent.parent / "studio_template.html").read_text(encoding="utf-8")
     body = (tpl.replace("%%CUR_SRC%%", esc(src))
               .replace("%%CUR_LABEL%%", esc(cur_label))
@@ -738,7 +796,7 @@ def build_studio(posts):
               .replace("%%ARCHIVE%%", arch)
               .replace("%%BD_JSON%%", data))
     page("/studio/", f"استوديو صدى الجمهورية — بوليتين اليوم | {D.SITE_NAME}",
-         "استوديو صدى الجمهورية: بوليتين الأخبار اليومي بالصوت مع عناوين اليوم وأرشيف البوليتين.",
+         "استوديو صدى الجمهورية: بوليتين الأخبار بالصوت، يتجدد مع كل دفعة أخبار، مع عناوين اليوم وأرشيف البوليتين.",
          body, active="/studio/")
 
 
@@ -817,6 +875,7 @@ def main():
             p["governorate"] = "مصر"
     set_sections(posts)
     build_ticker(posts)
+    set_bulletin_banner()
     build_home(posts)
     for p in posts:
         build_article(p, posts)
