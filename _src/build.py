@@ -363,7 +363,8 @@ def cover_of(post):
     return asset_url(post.get("image") or "")
 
 def og_of(post):
-    return asset_url(post.get("og_image")) or cover_of(post)
+    # unique file per article: no cache-buster needed, and crawlers get a clean URL
+    return post.get("og_image") or cover_of(post)
 
 def fmt_ts(post):
     dt = parse_dt(post["date"])
