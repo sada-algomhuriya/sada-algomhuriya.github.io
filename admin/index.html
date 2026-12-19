@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة التحكم — صدى الجمهورية</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Tajawal:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0b;--panel:#121214;--line:#2b2b30;--text:#ededed;--muted:#a0a0a8;--gold:#c9a227;--gold2:#e6c568}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo",Tahoma,sans-serif;font-size:18px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:22px 18px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--gold);padding-bottom:14px;margin-bottom:22px}
+header .t{font-family:"Tajawal",sans-serif;font-size:26px;font-weight:800}
+header .t b{color:var(--gold)}
+header a{color:var(--muted);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px;margin-bottom:18px}
+label{display:block;font-size:16px;font-weight:700;margin:0 0 8px;color:var(--gold2)}
+input,select,textarea{width:100%;background:#0e0e10;border:1px solid var(--line);border-radius:4px;color:#fff;
+  font-family:inherit;font-size:19px;padding:14px 12px;line-height:1.6}
+textarea{min-height:260px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+.field{margin-bottom:20px}
+button{width:100%;background:var(--gold);color:#0a0a0b;border:0;border-radius:4px;font-family:inherit;
+  font-size:22px;font-weight:800;padding:18px;cursor:pointer}
+button:disabled{opacity:.55}
+button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold);font-size:16px;padding:12px;margin-top:10px}
+.hint{font-size:14px;color:var(--muted);margin-top:6px}
+#status{margin-top:18px;font-size:18px;line-height:1.7}
+.ok{color:#7fd48a}.err{color:#ff8a80}
+a.biglink{display:block;margin-top:10px;color:var(--gold2);font-size:20px;word-break:break-all}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="t">صدى <b>الجمهورية</b> — لوحة التحكم</div>
+    <a href="/">الموقع ←</a>
+  </header>
+
+  <div id="loginBox" class="card hidden">
+    <div class="field"><label for="u">اسم المستخدم</label><input id="u" autocomplete="username" value="sada-algomhuriya"></div>
+    <div class="field"><label for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password"></div>
+    <button id="loginBtn">دخول</button>
+    <div class="hint">تُدخل مرة واحدة فقط على هذا الجهاز، ويبقى الدخول محفوظًا بعدها.</div>
+    <div id="loginStatus" style="margin-top:14px"></div>
+  </div>
+
+  <div id="formBox" class="card hidden">
+    <div class="field">
+      <label for="title">عنوان الخبر</label>
+      <input id="title" placeholder="اكتب عنوان الخبر هنا">
+    </div>
+    <div class="field">
+      <label for="section">القسم</label>
+      <select id="section"></select>
+    </div>
+    <div class="field">
+      <label for="gov">المحافظة</label>
+      <select id="gov"></select>
+    </div>
+    <div class="field">
+      <label for="body">نص الخبر</label>
+      <textarea id="body" placeholder="اكتب نص الخبر. اترك سطرًا فارغًا بين الفقرات. ابدأ السطر بـ ## لجعل السطر عنوانًا فرعيًا."></textarea>
+      <div class="hint">سطر فارغ = فقرة جديدة. «## » في بداية السطر = عنوان فرعي.</div>
+    </div>
+    <div class="field">
+      <label for="src">رابط المصدر (اختياري)</label>
+      <input id="src" placeholder="https://..." inputmode="url">
+    </div>
+    <button id="pubBtn">نشر الخبر الآن</button>
+    <button id="outBtn" class="ghost">خروج من الحساب</button>
+    <div id="status"></div>
+  </div>
+</div>
+
+<script>
+const REPO = "sada-algomhuriya/sada-algomhuriya.github.io";
+const API = "https://api.github.com/repos/" + REPO + "/contents/_src/content/posts.json";
+const SECTIONS = ["أخبار المحافظات", "الأخبار المحلية", "أخبار الحوادث", "أخبار الوفيات", "أخبار الوزارات", "الأخبار الدولية والعالمية", "التقارير الإخبارية", "التقارير الصحفية", "المقالات الصحفية", "الحوارات الصحفية", "التحقيقات الصحفية", "أخبار المشاهير والفن", "أخبار الرياضة"];
+const GOVS = ["مصر", "القاهرة", "الجيزة", "القليوبية", "الإسكندرية", "الدقهلية", "الشرقية", "الغربية", "المنوفية", "البحيرة", "كفر الشيخ", "دمياط", "بورسعيد", "الإسماعيلية", "السويس", "شمال سيناء", "جنوب سيناء", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "البحر الأحمر", "الوادي الجديد", "مطروح"];
+const BASE = "https://sada-algomhuriya.github.io";
+const LS = "sada_admin_token";
+
+const $ = (id) => document.getElementById(id);
+const loginBox = $("loginBox"), formBox = $("formBox");
+
+function arDigits(t){ return t.replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[+d]); }
+const TR = {"ا":"a","أ":"a","إ":"e","آ":"aa","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","و":"w","ي":"y","ى":"a","ة":"a","ء":"","ئ":"","ؤ":"","لا":"la"};
+function slugify(t){
+  let out = "";
+  for (const ch of t) {
+    if (TR[ch] !== undefined) out += TR[ch];
+    else if (/[a-z0-9]/i.test(ch)) out += ch.toLowerCase();
+    else if (" -_/".includes(ch)) out += "-";
+  }
+  return out.replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+}
+function b64enc(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64dec(b64){
+  const bin = atob(b64.replace(/\n/g, ""));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function headers(tok){
+  return { "Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json" };
+}
+function setStatus(html, cls){ const s = $("status"); s.innerHTML = html; s.className = cls || ""; }
+
+async function loadFile(tok){
+  const r = await fetch(API + "?ref=main", { headers: headers(tok) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json();
+  return { sha: j.sha, posts: JSON.parse(b64dec(j.content)) };
+}
+
+async function doLogin(){
+  const tok = $("p").value.trim();
+  if (!tok) return;
+  $("loginStatus").textContent = "جارٍ التحقق…";
+  try {
+    await loadFile(tok);
+    localStorage.setItem(LS, tok);
+    showForm();
+  } catch (e) {
+    $("loginStatus").innerHTML = '<span class="err">لم ينجح الدخول. تأكد من كلمة المرور.</span>';
+  }
+}
+
+function showForm(){
+  loginBox.classList.add("hidden");
+  formBox.classList.remove("hidden");
+}
+
+async function publish(){
+  const tok = localStorage.getItem(LS);
+  const title = $("title").value.trim();
+  const bodyRaw = $("body").value.trim();
+  if (!title || !bodyRaw) { setStatus('<span class="err">العنوان ونص الخبر مطلوبان.</span>'); return; }
+  $("pubBtn").disabled = true;
+  setStatus("جارٍ النشر…");
+  try {
+    const { sha, posts } = await loadFile(tok);
+    const now = new Date();
+    const cairo = new Date(now.getTime() + (now.getTimezoneOffset() + 120) * 60000);
+    const iso = cairo.toISOString().slice(0, 19) + "+02:00";
+    const stamp = cairo.toISOString().slice(0, 10).replace(/-/g, "");
+    const slug = stamp + "-" + (slugify(title) || "khabar");
+    if (posts.some(p => p.slug === slug)) throw new Error("duplicate");
+    const paras = bodyRaw.split(/\n+/).map(x => x.trim()).filter(Boolean);
+    const post = {
+      id: slug, slug: slug, title: arDigits(title), dek: paras[0].slice(0, 170),
+      body: paras, section: $("section").value, governorate: $("gov").value,
+      governorates: [$("gov").value], date: iso,
+      sources: $("src").value.trim() ? [{ title: $("src").value.trim(), url: $("src").value.trim() }] : [],
+      image: "/assets/covers/" + slug + ".jpg", og_image: "/assets/og/" + slug + ".jpg",
+      author: "صدى الجمهورية"
+    };
+    posts.unshift(post);
+    const r = await fetch(API, {
+      method: "PUT",
+      headers: headers(tok),
+      body: JSON.stringify({ message: "نشر: " + title.slice(0, 60), content: b64enc(JSON.stringify(posts, null, 1)), sha: sha, branch: "main" })
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const url = BASE + "/news/" + slug + "/";
+    setStatus('<span class="ok">تم النشر. سيظهر الخبر على الموقع خلال دقيقة تقريبًا.</span><a class="biglink" href="' + url + '" target="_blank">' + url + "</a>", "ok");
+    $("title").value = ""; $("body").value = ""; $("src").value = "";
+  } catch (e) {
+    setStatus('<span class="err">لم يتم النشر: ' + e.message + "</span>");
+  } finally {
+    $("pubBtn").disabled = false;
+  }
+}
+
+function init(){
+  SECTIONS.forEach(s => { const o = document.createElement("option"); o.textContent = s; $("section").appendChild(o); });
+  GOVS.forEach(g => { const o = document.createElement("option"); o.textContent = g; $("gov").appendChild(o); });
+  $("loginBtn").onclick = doLogin;
+  $("pubBtn").onclick = publish;
+  $("outBtn").onclick = () => { localStorage.removeItem(LS); formBox.classList.add("hidden"); loginBox.classList.remove("hidden"); };
+  if (localStorage.getItem(LS)) showForm(); else loginBox.classList.remove("hidden");
+}
+init();
+</script>
+</body>
+</html>

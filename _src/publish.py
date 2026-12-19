@@ -145,7 +145,7 @@ def main():
                           section, ar_date(dt), with_title=False)
         og_rel = f"/assets/og/{slug}.jpg"
         covers.make_cover(ROOT / og_rel.lstrip("/"), title_ar, gov if gov != "مصر" else "",
-                          section, ar_date(dt), with_title=True)
+                          section, ar_date(dt), w=1200, h=630, with_title=True)
 
     post = {
         "id": slug, "slug": slug, "title": title_ar, "dek": dek,

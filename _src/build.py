@@ -261,7 +261,8 @@ def head(title, desc, path, og_type="website", image=None, extra="", published=N
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{img}">
 <meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="675">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
 {pub}{sec}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
@@ -459,7 +460,11 @@ def build_article(p, posts):
     if rel:
         cards = "".join(f"""<div><a href="/news/{x['slug']}/"><div class="thumb"><img src="{esc(cover_of(x))}" alt="{esc(x['title'])}" loading="lazy" width="600" height="338"></div><h3><a href="/news/{x['slug']}/">{esc(x['title'])}</a></h3></a></div>""" for x in rel)
         rel_html = f'<div class="related"><h2 class="sec-title">اقرأ أيضًا</h2><div class="grid">{cards}</div></div>'
-    share_url = "https://t.me/share/url?url=" + url
+    from urllib.parse import quote
+    enc = quote(url, safe="")
+    share_url = "https://t.me/share/url?url=" + enc + "&text=" + quote(p["title"], safe="")
+    fb_url = "https://www.facebook.com/sharer/sharer.php?u=" + enc
+    wa_url = "https://wa.me/?text=" + quote(p["title"] + " " + url, safe="")
     body = f"""<main><div class="wrap">
   <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/gov/{gov_slug}/">{esc(gov_name)}</a> › <a href="/section/{sec_slug}/">{esc(sec_name)}</a></div>
   <article class="head">
@@ -471,7 +476,12 @@ def build_article(p, posts):
   {f'<figure class="cover"><img src="{esc(cover_of(p))}" alt="{esc(p["title"])}" width="1200" height="675"><figcaption>{esc(p["title"])} — صدى الجمهورية</figcaption></figure>' if cover_of(p) else ''}
   <div class="article-body">{render_body(p.get('body', []))}</div>
   {src_html}
-  <div class="share"><a href="{share_url}" target="_blank" rel="noopener">مشاركة على تيليجرام</a><a href="/gov/{gov_slug}/">المزيد عن {esc(gov_name)}</a></div>
+  <div class="share">
+    <a href="{fb_url}" target="_blank" rel="noopener">شارك على فيسبوك</a>
+    <a href="{wa_url}" target="_blank" rel="noopener">واتساب</a>
+    <a href="{share_url}" target="_blank" rel="noopener">تيليجرام</a>
+    <a href="/gov/{gov_slug}/">المزيد عن {esc(gov_name)}</a>
+  </div>
   {rel_html}
 </div></main>"""
     ld = {
