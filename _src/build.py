@@ -138,6 +138,8 @@ nav.main{border-bottom:1px solid var(--line);background:#0a0a0b;position:sticky;
 .ticker-track span:after{content:"●";color:var(--gold);margin:0 18px;font-size:9px;vertical-align:middle}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
+.homeflow{display:flex;flex-direction:column}.homeflow .hero{order:1}.homeflow .studiobanner{order:2;margin-top:16px}
+@media(min-width:701px){.homeflow .studiobanner{order:1;margin:14px 0 4px}.homeflow .hero{order:2}}
 .studiobanner{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:14px 16px;border:1px solid rgba(201,162,39,.45);border-radius:3px;background:linear-gradient(90deg,rgba(201,162,39,.10),rgba(201,162,39,.02))}
 .studiobanner .sbi{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--gold);color:#0a0a0b;display:flex;align-items:center;justify-content:center;font-size:16px;padding-inline-start:3px}
 .studiobanner .sbt{display:flex;flex-direction:column;gap:3px}
@@ -519,8 +521,10 @@ def build_home(posts):
     cats = "".join(f'<li><a href="/section/{s}/">{esc(n)}</a><span>{ar_num(sum(1 for p in posts if p.get("section")==n))}</span></li>' for n,s in ALL_SECTIONS)
     body = f"""<main><div class="wrap">
   <div class="sitecover"><img src="/assets/cover-strip.jpg" alt="صدى الجمهورية — أخبار مصر والمحافظات" width="1600" height="400"></div>
-  <a class="studiobanner" href="/studio/"><span class="sbi">▶</span><span class="sbt"><b>استوديو صدى الجمهورية</b><span>بوليتين اليوم بالصوت — عناوين الأخبار بصوت المذيع</span></span></a>
+  <div class="homeflow">
   {hero}
+  <a class="studiobanner" href="/studio/"><span class="sbi">▶</span><span class="sbt"><b>استوديو صدى الجمهورية</b><span>بوليتين اليوم بالصوت — عناوين الأخبار بصوت المذيع</span></span></a>
+  </div>
   <div class="cols">
     <section>
       <h2 class="sec-title">آخر الأخبار</h2>

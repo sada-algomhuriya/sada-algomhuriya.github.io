@@ -78,6 +78,8 @@ nav.main{border-bottom:1px solid var(--line);background:#0a0a0b;position:sticky;
 .ticker-track span:after{content:"●";color:var(--gold);margin:0 18px;font-size:9px;vertical-align:middle}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
+.homeflow{display:flex;flex-direction:column}.homeflow .hero{order:1}.homeflow .studiobanner{order:2;margin-top:16px}
+@media(min-width:701px){.homeflow .studiobanner{order:1;margin:14px 0 4px}.homeflow .hero{order:2}}
 .studiobanner{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:14px 16px;border:1px solid rgba(201,162,39,.45);border-radius:3px;background:linear-gradient(90deg,rgba(201,162,39,.10),rgba(201,162,39,.02))}
 .studiobanner .sbi{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--gold);color:#0a0a0b;display:flex;align-items:center;justify-content:center;font-size:16px;padding-inline-start:3px}
 .studiobanner .sbt{display:flex;flex-direction:column;gap:3px}
@@ -263,7 +265,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
 })();
 </script><main><div class="wrap">
   <div class="sitecover"><img src="/assets/cover-strip.jpg" alt="صدى الجمهورية — أخبار مصر والمحافظات" width="1600" height="400"></div>
-  <a class="studiobanner" href="/studio/"><span class="sbi">▶</span><span class="sbt"><b>استوديو صدى الجمهورية</b><span>بوليتين اليوم بالصوت — عناوين الأخبار بصوت المذيع</span></span></a>
+  <div class="homeflow">
   <section class="hero">
   <a class="lead" href="/news/20261219-aldqhlya-qta-almyah-12-saaa-an-qra-btmy-alamdyd-wdaf-aldghwt/">
     <span class="chip">الدقهلية</span>
@@ -281,6 +283,8 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
       <div><div class="meta" style="margin-bottom:4px"><span>مصر</span><span class="dot"></span><span>السبت ١٩ ديسمبر ٢٠٢٦</span></div>
       <h3>الأرصاد: طقس معتدل نهارًا وبارد ليلًا وشبورة كثيفة على شمال البلاد صباح السبت</h3></div>
     </a></div></section>
+  <a class="studiobanner" href="/studio/"><span class="sbi">▶</span><span class="sbt"><b>استوديو صدى الجمهورية</b><span>بوليتين اليوم بالصوت — عناوين الأخبار بصوت المذيع</span></span></a>
+  </div>
   <div class="cols">
     <section>
       <h2 class="sec-title">آخر الأخبار</h2>
