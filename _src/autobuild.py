@@ -24,12 +24,21 @@ def main():
         p["image"] = img
         og = p.get("og_image") or f"/assets/og/{p['slug']}.jpg"
         p["og_image"] = og
-        if not (ROOT / img.lstrip("/")).exists():
+        src = p.get("source_image") or ""
+        src_abs = ROOT / src.lstrip("/") if src else None
+        if src_abs is not None and src_abs.exists():
+            # صورة/بوستر المُحرِّر: تُعرض كاملة داخل إطار عريض بدل قصّها
             (ROOT / "assets" / "covers").mkdir(parents=True, exist_ok=True)
-            covers.make_cover(ROOT / img.lstrip("/"), p["title"], g, p.get("section", ""), ds)
-        if not (ROOT / og.lstrip("/")).exists():
             (ROOT / "assets" / "og").mkdir(parents=True, exist_ok=True)
-            covers.make_cover(ROOT / og.lstrip("/"), p["title"], g, p.get("section", ""), ds, w=1200, h=630, with_title=True)
+            covers.frame_poster(ROOT / img.lstrip("/"), src_abs, 1200, 675)
+            covers.frame_poster(ROOT / og.lstrip("/"), src_abs, 1200, 630)
+        else:
+            if not (ROOT / img.lstrip("/")).exists():
+                (ROOT / "assets" / "covers").mkdir(parents=True, exist_ok=True)
+                covers.make_cover(ROOT / img.lstrip("/"), p["title"], g, p.get("section", ""), ds)
+            if not (ROOT / og.lstrip("/")).exists():
+                (ROOT / "assets" / "og").mkdir(parents=True, exist_ok=True)
+                covers.make_cover(ROOT / og.lstrip("/"), p["title"], g, p.get("section", ""), ds, w=1200, h=630, with_title=True)
     f.write_text(json.dumps(posts, ensure_ascii=False, indent=1), encoding="utf-8")
     build.main()
 

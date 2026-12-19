@@ -10,27 +10,31 @@
 <style>
 :root{--bg:#0a0a0b;--panel:#121214;--line:#2b2b30;--text:#ededed;--muted:#a0a0a8;--gold:#c9a227;--gold2:#e6c568}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo",Tahoma,sans-serif;font-size:18px;line-height:1.8}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo",Tahoma,sans-serif;font-size:20px;line-height:1.85}
 .wrap{max-width:720px;margin:0 auto;padding:22px 18px 60px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--gold);padding-bottom:14px;margin-bottom:22px}
 header .t{font-family:"Tajawal",sans-serif;font-size:26px;font-weight:800}
 header .t b{color:var(--gold)}
 header a{color:var(--muted);font-size:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px;margin-bottom:18px}
-label{display:block;font-size:16px;font-weight:700;margin:0 0 8px;color:var(--gold2)}
-input,select,textarea{width:100%;background:#0e0e10;border:1px solid var(--line);border-radius:4px;color:#fff;
-  font-family:inherit;font-size:19px;padding:14px 12px;line-height:1.6}
+label{display:block;font-size:20px;font-weight:700;margin:0 0 10px;color:var(--gold2)}
+input,select,textarea{width:100%;background:#0e0e10;border:1px solid var(--line);border-radius:6px;color:#fff;
+  font-family:inherit;font-size:21px;padding:16px 14px;line-height:1.6}
 textarea{min-height:260px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .field{margin-bottom:20px}
-button{width:100%;background:var(--gold);color:#0a0a0b;border:0;border-radius:4px;font-family:inherit;
-  font-size:22px;font-weight:800;padding:18px;cursor:pointer}
+button{width:100%;background:var(--gold);color:#0a0a0b;border:0;border-radius:6px;font-family:inherit;
+  font-size:26px;font-weight:800;padding:24px 18px;cursor:pointer;min-height:72px}
 button:disabled{opacity:.55}
 button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold);font-size:16px;padding:12px;margin-top:10px}
-.hint{font-size:14px;color:var(--muted);margin-top:6px}
+.hint{font-size:16px;color:var(--muted);margin-top:8px;line-height:1.7}
+.filewrap{background:#0e0e10;border:2px dashed var(--line);border-radius:6px;padding:18px;text-align:center}
+.filewrap input{font-size:18px;padding:10px 0;border:0;background:transparent}
+.thumbprev{max-width:180px;border:1px solid var(--line);border-radius:4px;margin-top:12px}
+.done{background:#10231a;border:1px solid #2f6b45;border-radius:6px;padding:16px;margin-top:18px}
 #status{margin-top:18px;font-size:18px;line-height:1.7}
 .ok{color:#7fd48a}.err{color:#ff8a80}
-a.biglink{display:block;margin-top:10px;color:var(--gold2);font-size:20px;word-break:break-all}
+a.biglink{display:block;margin-top:12px;color:var(--gold2);font-size:22px;font-weight:700;word-break:break-all}
 .hidden{display:none}
 </style>
 </head>
@@ -71,6 +75,14 @@ a.biglink{display:block;margin-top:10px;color:var(--gold2);font-size:20px;word-b
       <label for="src">رابط المصدر (اختياري)</label>
       <input id="src" placeholder="https://..." inputmode="url">
     </div>
+    <div class="field">
+      <label for="photo">صورة الخبر (اختيارية)</label>
+      <div class="filewrap">
+        <input id="photo" type="file" accept="image/*">
+        <img id="prev" class="thumbprev hidden" alt="معاينة الصورة">
+      </div>
+      <div class="hint">لو عندك بوستر للخبر اختاره من صور الموبايل أو صوّره دلوقتي. من غير صورة، الموقع يعمل صورة تلقائيًا.</div>
+    </div>
     <button id="pubBtn">نشر الخبر الآن</button>
     <button id="outBtn" class="ghost">خروج من الحساب</button>
     <div id="status"></div>
@@ -80,7 +92,7 @@ a.biglink{display:block;margin-top:10px;color:var(--gold2);font-size:20px;word-b
 <script>
 const REPO = "sada-algomhuriya/sada-algomhuriya.github.io";
 const API = "https://api.github.com/repos/" + REPO + "/contents/_src/content/posts.json";
-const SECTIONS = ["أخبار المحافظات", "الأخبار المحلية", "أخبار الحوادث", "أخبار الوفيات", "أخبار الوزارات", "الأخبار الدولية والعالمية", "التقارير الإخبارية", "التقارير الصحفية", "المقالات الصحفية", "الحوارات الصحفية", "التحقيقات الصحفية", "أخبار المشاهير والفن", "أخبار الرياضة"];
+const SECTIONS = ["أخبار المحافظات", "الأخبار المحلية", "أخبار الحوادث", "أخبار الوفيات", "أخبار الوزارات", "الأخبار الدولية والعالمية", "التقارير الإخبارية", "التقارير الصحفية", "المقالات الصحفية", "الحوارات الصحفية", "التحقيقات الصحفية", "أخبار المشاهير والفن", "أخبار الرياضة", "الطقس", "المواهب"];
 const GOVS = ["مصر", "القاهرة", "الجيزة", "القليوبية", "الإسكندرية", "الدقهلية", "الشرقية", "الغربية", "المنوفية", "البحيرة", "كفر الشيخ", "دمياط", "بورسعيد", "الإسماعيلية", "السويس", "شمال سيناء", "جنوب سيناء", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "البحر الأحمر", "الوادي الجديد", "مطروح"];
 const BASE = "https://sada-algomhuriya.github.io";
 const LS = "sada_admin_token";
@@ -114,6 +126,30 @@ function headers(tok){
   return { "Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json" };
 }
 function setStatus(html, cls){ const s = $("status"); s.innerHTML = html; s.className = cls || ""; }
+
+async function shrinkImage(file){
+  const bmp = await createImageBitmap(file);
+  const max = 1400;
+  let w = bmp.width, h = bmp.height;
+  if (Math.max(w, h) > max) { const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  c.getContext("2d").drawImage(bmp, 0, 0, w, h);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
+  return btoa(bin);
+}
+
+async function uploadImage(tok, b64, stamp){
+  const name = "assets/uploads/" + stamp + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+  const r = await fetch("https://api.github.com/repos/" + REPO + "/contents/" + name, {
+    method: "PUT", headers: headers(tok),
+    body: JSON.stringify({ message: "صورة خبر", content: b64, branch: "main" })
+  });
+  if (!r.ok) throw new Error("لم ينجح رفع الصورة (HTTP " + r.status + ")");
+  return "/" + name;
+}
 
 async function loadFile(tok){
   const r = await fetch(API + "?ref=main", { headers: headers(tok) });
@@ -164,6 +200,11 @@ async function publish(){
       image: "/assets/covers/" + slug + ".jpg", og_image: "/assets/og/" + slug + ".jpg",
       author: "صدى الجمهورية"
     };
+    const file = $("photo").files && $("photo").files[0];
+    if (file) {
+      setStatus("جارٍ رفع الصورة…");
+      post.source_image = await uploadImage(tok, await shrinkImage(file), stamp);
+    }
     posts.unshift(post);
     const r = await fetch(API, {
       method: "PUT",
@@ -172,8 +213,10 @@ async function publish(){
     });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const url = BASE + "/news/" + slug + "/";
-    setStatus('<span class="ok">تم النشر. سيظهر الخبر على الموقع خلال دقيقة تقريبًا.</span><a class="biglink" href="' + url + '" target="_blank">' + url + "</a>", "ok");
-    $("title").value = ""; $("body").value = ""; $("src").value = "";
+    setStatus('<div class="done"><div class="ok" style="font-size:22px;font-weight:800">تم النشر بنجاح ✅</div><div style="margin-top:6px">سيظهر الخبر على الموقع خلال دقيقة تقريبًا، وهذا رابطه:</div><a class="biglink" href="' + url + '" target="_blank">' + url + "</a></div>", "ok");
+    $("title").value = ""; $("body").value = ""; $("src").value = ""; $("photo").value = ""; $("prev").classList.add("hidden");
+    setStatus($("status").innerHTML, "ok");
+    $("status").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (e) {
     setStatus('<span class="err">لم يتم النشر: ' + e.message + "</span>");
   } finally {
@@ -184,6 +227,12 @@ async function publish(){
 function init(){
   SECTIONS.forEach(s => { const o = document.createElement("option"); o.textContent = s; $("section").appendChild(o); });
   GOVS.forEach(g => { const o = document.createElement("option"); o.textContent = g; $("gov").appendChild(o); });
+  $("photo").onchange = () => {
+    const f = $("photo").files && $("photo").files[0];
+    if (!f) { $("prev").classList.add("hidden"); return; }
+    $("prev").src = URL.createObjectURL(f);
+    $("prev").classList.remove("hidden");
+  };
   $("loginBtn").onclick = doLogin;
   $("pubBtn").onclick = publish;
   $("outBtn").onclick = () => { localStorage.removeItem(LS); formBox.classList.add("hidden"); loginBox.classList.remove("hidden"); };
