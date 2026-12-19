@@ -167,7 +167,10 @@ async function loadFile(tok){
 }
 
 function normSecret(v){
-  return (v || "").replace(/[\s\u200b\u200c\u200d\u200e\u200f\ufeff]/g, "");
+  const clean = (v || "").replace(/[\s\u200b\u200c\u200d\u200e\u200f\ufeff]/g, "");
+  // لو لصق اسم المستخدم مع الكلمة، ناخد الجزء اللي شكله رمز دخول
+  const m = clean.match(/gh[pousr]_[A-Za-z0-9]{10,}/);
+  return m ? m[0] : clean;
 }
 
 async function doLogin(){
