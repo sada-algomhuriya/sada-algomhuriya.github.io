@@ -340,11 +340,30 @@ def gov_chips(p, link=True):
         out.append(f'<a class="chip" href="/gov/{slug}/">{esc(name)}</a>' if link else f'<span class="chip">{esc(name)}</span>')
     return "".join(out)
 
+import hashlib
+
+_VER_CACHE = {}
+
+def asset_url(rel):
+    """Append a content hash so a rebuilt image is never served from cache."""
+    if not rel:
+        return ""
+    if rel in _VER_CACHE:
+        return _VER_CACHE[rel]
+    fp = ROOT / rel.lstrip("/")
+    try:
+        h = hashlib.md5(fp.read_bytes()).hexdigest()[:8]
+    except Exception:
+        h = "0"
+    url = f"{rel}?v={h}"
+    _VER_CACHE[rel] = url
+    return url
+
 def cover_of(post):
-    return post.get("image") or ""
+    return asset_url(post.get("image") or "")
 
 def og_of(post):
-    return post.get("og_image") or cover_of(post)
+    return asset_url(post.get("og_image")) or cover_of(post)
 
 def fmt_ts(post):
     dt = parse_dt(post["date"])
