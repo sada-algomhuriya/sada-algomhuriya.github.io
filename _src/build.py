@@ -172,7 +172,9 @@ nav.main{border-bottom:1px solid var(--line);background:#0a0a0b;position:sticky;
 .cap-live{color:var(--gold);font-weight:700}
 .player{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0 6px}
 .playbtn{background:var(--gold);color:#0a0a0b;border:0;border-radius:3px;font-family:inherit;font-size:17px;font-weight:800;padding:14px 28px;cursor:pointer;width:100%;max-width:420px}
-.playbtn:disabled{background:#2a2a30;color:#8b8b93;cursor:not-allowed}
+.playbtn:disabled{cursor:not-allowed}
+.playbtn.pending{background:transparent;color:var(--gold2);border:1px solid rgba(201,162,39,.55);font-weight:700}
+.playbtn.pending:before{content:"●";color:#d22f2f;margin-inline-end:8px;font-size:11px;vertical-align:middle;animation:blip 1.8s ease-in-out infinite}
 .pstate{font-size:13.5px;color:var(--ink-2);text-align:center}
 .studio-block{margin-top:26px}
 .studio-heads li{border-bottom:1px solid var(--line);padding:12px 0;font-size:15px;line-height:1.8}
@@ -376,7 +378,7 @@ def header(active=None):
   </div></div>
   <div class="wrap masthead">
     <a class="brand" href="/"><img src="/assets/logo-mark.png" alt="صدى الجمهورية" height="72" width="118"></a>
-    <a class="brand-cover" href="/"><img src="/assets/cover-strip.jpg" alt="صدى الجمهورية" width="1600" height="400"></a>
+    <a class="brand-cover" href="/"><img src="/assets/cover-mobile.jpg" alt="صدى الجمهورية" width="780" height="270"></a>
     <div class="brand-side">أخبار المحافظات والأحداث المحلية<br>في جميع محافظات مصر</div>
   </div>
   {TICKER_HTML}
@@ -699,18 +701,24 @@ def build_studio(posts):
     if not arch:
         arch = '<li><span class="empty">لم يُسجَّل بوليتين بعد. أول بوليتين يظهر هنا بعد نشره.</span></li>'
     if cur is None:
-        state = "لم يُجهَّز بوليتين بعد. سيظهر هنا بعد نشره."
+        state = "يُسجَّل البوليتين يوميًا الساعة ٧:٠٠ صباحًا و٦:٠٠ مساءً بتوقيت القاهرة، ويظهر هنا فور جاهزيته."
         src = ""
         disabled = "disabled"
+        btn_class = "pending"
+        btn_text = "البوليتين قيد الإعداد"
     elif cur.get("date") == today_iso:
         state = "بوليتين اليوم جاهز — اضغط للتشغيل."
         src = "/assets/bulletin/" + cur["file"]
         disabled = ""
+        btn_class = ""
+        btn_text = "▶ تشغيل بوليتين اليوم"
     else:
         lab = cur.get("label") or ar_date(datetime.datetime.fromisoformat(cur["date"]).replace(tzinfo=tz))
         state = f"بوليتين اليوم لم يُجهَّز بعد. أحدث بوليتين متاح: {lab}."
         src = "/assets/bulletin/" + cur["file"]
         disabled = ""
+        btn_class = ""
+        btn_text = "▶ تشغيل أحدث بوليتين"
     if cur is not None and cur.get("date") == today_iso:
         cur_label = cur.get("label") or ar_date(today)
     elif cur is not None:
@@ -724,6 +732,8 @@ def build_studio(posts):
               .replace("%%CUR_LABEL%%", esc(cur_label))
               .replace("%%STATE%%", esc(state))
               .replace("%%BTN_DISABLED%%", disabled)
+              .replace("%%BTN_CLASS%%", btn_class)
+              .replace("%%BTN_TEXT%%", esc(btn_text))
               .replace("%%HEADLINES%%", hl)
               .replace("%%ARCHIVE%%", arch)
               .replace("%%BD_JSON%%", data))

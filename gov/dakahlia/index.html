@@ -112,7 +112,9 @@ nav.main{border-bottom:1px solid var(--line);background:#0a0a0b;position:sticky;
 .cap-live{color:var(--gold);font-weight:700}
 .player{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0 6px}
 .playbtn{background:var(--gold);color:#0a0a0b;border:0;border-radius:3px;font-family:inherit;font-size:17px;font-weight:800;padding:14px 28px;cursor:pointer;width:100%;max-width:420px}
-.playbtn:disabled{background:#2a2a30;color:#8b8b93;cursor:not-allowed}
+.playbtn:disabled{cursor:not-allowed}
+.playbtn.pending{background:transparent;color:var(--gold2);border:1px solid rgba(201,162,39,.55);font-weight:700}
+.playbtn.pending:before{content:"●";color:#d22f2f;margin-inline-end:8px;font-size:11px;vertical-align:middle;animation:blip 1.8s ease-in-out infinite}
 .pstate{font-size:13.5px;color:var(--ink-2);text-align:center}
 .studio-block{margin-top:26px}
 .studio-heads li{border-bottom:1px solid var(--line);padding:12px 0;font-size:15px;line-height:1.8}
@@ -245,7 +247,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
   </div></div>
   <div class="wrap masthead">
     <a class="brand" href="/"><img src="/assets/logo-mark.png" alt="صدى الجمهورية" height="72" width="118"></a>
-    <a class="brand-cover" href="/"><img src="/assets/cover-strip.jpg" alt="صدى الجمهورية" width="1600" height="400"></a>
+    <a class="brand-cover" href="/"><img src="/assets/cover-mobile.jpg" alt="صدى الجمهورية" width="780" height="270"></a>
     <div class="brand-side">أخبار المحافظات والأحداث المحلية<br>في جميع محافظات مصر</div>
   </div>
   <div class="ticker"><div class="ticker-inner"><div class="ticker-label">عاجل</div><div class="ticker-view"><div class="ticker-track"><span dir="rtl">الأرصاد: طقس معتدل نهارًا وبارد ليلًا وشبورة كثيفة على شمال البلاد صباح السبت</span><span dir="rtl">اليوم.. انقطاع وضعف المياه في ٣ محافظات.. المواعيد والمناطق</span><span dir="rtl">الدقهلية.. قطع المياه ١٢ ساعة عن قرى بتمي الأمديد وضعف الضغوط في ٤ مراكز السبت</span><span dir="rtl">الأرصاد: طقس معتدل نهارًا وبارد ليلًا وشبورة كثيفة على شمال البلاد صباح السبت</span><span dir="rtl">اليوم.. انقطاع وضعف المياه في ٣ محافظات.. المواعيد والمناطق</span><span dir="rtl">الدقهلية.. قطع المياه ١٢ ساعة عن قرى بتمي الأمديد وضعف الضغوط في ٤ مراكز السبت</span></div></div></div></div>
