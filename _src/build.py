@@ -124,10 +124,10 @@ main{padding:28px 0 44px}
 .meta .dot{width:4px;height:4px;border-radius:50%;background:var(--gold);display:inline-block}
 .hero{display:grid;grid-template-columns:1.9fr 1fr;gap:24px;padding-bottom:28px;border-bottom:1px solid var(--line)}
 .lead{display:block}
-.lead .cover{aspect-ratio:16/9;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:2px}
+.lead .cover{margin-top:14px;aspect-ratio:16/8.5;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:2px}
 .lead .cover img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .lead:hover .cover img{transform:scale(1.02)}
-.lead h1{font-family:"Tajawal","Cairo",sans-serif;font-size:clamp(24px,3.1vw,38px);line-height:1.38;margin:14px 0 8px;font-weight:800;color:#fff}
+.lead h1{font-family:"Tajawal","Cairo",sans-serif;font-size:clamp(24px,3.1vw,38px);line-height:1.38;margin:10px 0 8px;font-weight:800;color:#fff}
 .lead p{color:#c9c9cf;margin:0 0 10px;font-size:16px}
 .side-list{display:flex;flex-direction:column;gap:16px}
 .side-item{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:start;padding-bottom:16px;border-bottom:1px solid var(--line)}
@@ -402,11 +402,11 @@ def build_home(posts):
     gov_name, gov_slug, _ = D.GOV_BY_NAME.get(lead.get("governorate"), ("مصر","egypt",""))
     hero = f"""<section class="hero">
   <a class="lead" href="/news/{lead['slug']}/">
-    <div class="cover"><img src="{esc(cover_of(lead))}" alt="{esc(lead['title'])}" width="1200" height="675"></div>
     <span class="chip">{esc(gov_name)}</span>
     <h1>{esc(lead['title'])}</h1>
     <p>{esc(lead.get('dek',''))}</p>
     <div class="meta"><span>{fmt_ts(lead)}</span><span class="dot"></span><span>{esc(lead.get('section','أخبار'))}</span></div>
+    <div class="cover"><img src="{esc(cover_of(lead))}" alt="{esc(lead['title'])}" width="1200" height="675"></div>
   </a>
   <div class="side-list">"""
     for p in rest[:4]:
