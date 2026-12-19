@@ -119,7 +119,14 @@ def main():
         dt = datetime.datetime.now(TZ)
 
     slug = a.slug.strip() or unique_slug(a.title, dt)
-    dek = a.dek.strip() or re.sub(r"\s+", " ", paras[0])[:170]
+    if a.dek.strip():
+        dek = a.dek.strip()
+    else:
+        first = re.sub(r"\s+", " ", paras[0]).strip()
+        m = re.split(r"(?<=[.؟!])\s", first)
+        dek = m[0] if len(m[0]) >= 70 else first
+        if len(dek) > 175:
+            dek = dek[:175].rsplit(" ", 1)[0].rstrip("،, ") + "…"
 
     sources = []
     for s in a.source:
