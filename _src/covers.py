@@ -5,6 +5,22 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 FONT_VF = HERE / "fonts" / "Cairo-VF.ttf"
+LOGO_MARK = HERE.parent / "assets" / "logo-mark.png"
+
+_MARK = None
+
+def _mark(height):
+    global _MARK
+    if _MARK is None:
+        _MARK = Image.open(LOGO_MARK).convert("RGBA")
+    h = int(height)
+    w = int(_MARK.width * h / _MARK.height)
+    return _MARK.resize((w, h), Image.LANCZOS)
+
+def _paste_mark(img, x_right, y_top, height):
+    m = _mark(height)
+    img.paste(m, (x_right - m.width, y_top), m)
+    return m
 
 INK = (8, 8, 9)
 INK2 = (20, 20, 22)
@@ -81,10 +97,11 @@ def make_cover(out_path, title, gov="", section="", date_str="", w=1200, h=675, 
     d.line([(w*0.30, h*0.80), (w-60, h*0.80)], fill=(120, 96, 26), width=1)
     d.line([(w*0.52, h*0.845), (w-60, h*0.845)], fill=(78, 62, 18), width=1)
     d.rectangle([w-10, 0, w, h], fill=RED)
-    _right(d, w-60, 38, "صدى الجمهورية", _font("Bold", 36), GOLD)
+    _paste_mark(img, w-52, 26, 76)
+    d = ImageDraw.Draw(img)
     if date_str:
         d.text((60, 48), _shape(date_str), font=_font("Regular", 22), fill=MUTED)
-    y = 116
+    y = 118
     if section:
         fc = _font("SemiBold", 23)
         tw = d.textlength(_shape(section), font=fc)
@@ -118,7 +135,7 @@ def make_cover(out_path, title, gov="", section="", date_str="", w=1200, h=675, 
         _right(d, w-60, h//2 - 135, big, fb, WHITE)
         d.rectangle([w-60-120, h//2 + 30, w-60, h//2 + 36], fill=RED)
         _right(d, w-60, h//2 + 50, "أخبار المحافظات", _font("SemiBold", 26), MUTED)
-    _right(d, w-60, h-58, " · ".join([x for x in [gov, "صدى الجمهورية"] if x]), _font("SemiBold", 22), MUTED)
+    _right(d, w-60, h-56, gov or "", _font("SemiBold", 22), MUTED)
     d.rectangle([w-60-84, h-86, w-60, h-82], fill=RED)
     img.save(out_path, "JPEG", quality=86, optimize=True, progressive=True)
     return out_path
@@ -147,7 +164,8 @@ def make_card(out_path, photo_path, title, gov="", section="", date_str="", w=12
     img = Image.composite(scrim, img, mask)
     d = ImageDraw.Draw(img)
     d.rectangle([w-12, 0, w, h], fill=GOLD)
-    _right(d, w-46, 26, "صدى الجمهورية", _font("Bold", 30), GOLD)
+    _paste_mark(img, w-38, 18, 64)
+    d = ImageDraw.Draw(img)
     if date_str:
         d.text((46, 32), _shape(date_str), font=_font("Regular", 19), fill=(215, 215, 220))
     if section:

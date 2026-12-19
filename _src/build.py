@@ -107,17 +107,86 @@ a:hover{color:var(--gold2)}
 .topbar{background:#000;color:var(--gold);font-size:13px;border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:38px;flex-wrap:wrap}
 .topbar .brandline{color:var(--gold2);letter-spacing:.04em}
-.masthead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 16px;border-bottom:2px solid var(--gold)}
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0 10px;border-bottom:2px solid var(--gold)}
+.brand img{height:72px;width:auto}
 .brand{display:flex;flex-direction:column;gap:3px}
 .brand .ar{font-family:"Tajawal","Cairo",serif;font-size:36px;font-weight:800;line-height:1.15;color:#fff}
 .brand .ar b{color:var(--gold);font-weight:800}
 .brand .en{font-size:10.5px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
 .brand-side{text-align:left;font-size:12.5px;color:var(--muted);line-height:1.7}
 nav.main{border-bottom:1px solid var(--line);background:#0a0a0b;position:sticky;top:0;z-index:20}
+.navrow{display:flex;align-items:center;gap:10px;min-height:52px}
+.menubtn{background:transparent;border:1px solid var(--line);color:var(--gold2);font-family:inherit;font-size:16px;font-weight:700;padding:9px 16px;border-radius:2px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.menubtn:hover{border-color:var(--gold)}
+.menubtn .bars{font-size:19px;line-height:1}
+.navhome{padding:11px 6px;font-size:16px;font-weight:700;border-bottom:2px solid transparent}
+.navhome.on,.navhome:hover{border-bottom-color:var(--gold);color:var(--gold2)}
+.drawer{position:fixed;inset:0;background:#08080a;z-index:90;overflow-y:auto;padding:18px 18px 60px}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--gold);padding-bottom:14px;margin-bottom:8px}
+.drawer-head span{font-family:"Tajawal","Cairo",sans-serif;font-size:22px;font-weight:800;color:var(--gold)}
+.drawer-head button{background:transparent;border:1px solid var(--line);color:#fff;font-size:20px;width:46px;height:46px;border-radius:2px;cursor:pointer}
+.drawer-list{display:flex;flex-direction:column}
+.drawer-list a{display:block;padding:16px 4px;font-size:20px;font-weight:600;border-bottom:1px solid var(--line);color:#ececec}
+.drawer-list a:hover,.drawer-list a.on{color:var(--gold2)}
+.ticker{background:#000;border-bottom:1px solid var(--line);overflow:hidden;position:relative}
+.ticker-inner{display:flex;align-items:center;gap:0;overflow:hidden}
+.ticker-label{flex:0 0 auto;background:var(--gold);color:#0a0a0b;font-weight:800;font-size:13px;padding:8px 14px;z-index:2}
+.ticker-view{overflow:hidden;flex:1 1 auto}
+.ticker-track{display:flex;width:max-content;animation:tick 75s linear infinite;direction:ltr}
+.ticker:hover .ticker-track,.ticker:focus-within .ticker-track{animation-play-state:paused}
+.ticker-track span{display:inline-block;padding:8px 0;font-size:14.5px;color:#e8e8ea;white-space:nowrap}
+.ticker-track span:after{content:"●";color:var(--gold);margin:0 18px;font-size:9px;vertical-align:middle}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
+.studiobanner{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:14px 16px;border:1px solid rgba(201,162,39,.45);border-radius:3px;background:linear-gradient(90deg,rgba(201,162,39,.10),rgba(201,162,39,.02))}
+.studiobanner .sbi{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--gold);color:#0a0a0b;display:flex;align-items:center;justify-content:center;font-size:16px;padding-inline-start:3px}
+.studiobanner .sbt{display:flex;flex-direction:column;gap:3px}
+.studiobanner .sbt b{font-size:16px;color:var(--gold2)}
+.studiobanner .sbt span{font-size:13px;color:var(--ink-2)}
+.studio-page{padding:16px 0 70px}
+.stage{position:relative;background:radial-gradient(115% 85% at 50% 0%,#171219 0%,#0a0a0d 55%,#050506 100%);border:1px solid var(--line);border-radius:4px;overflow:hidden;aspect-ratio:16/9;max-height:420px;margin:0 auto}
+.stage-glow{position:absolute;left:50%;top:-30%;width:70%;height:80%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(201,162,39,.28),transparent 70%);pointer-events:none}
+.stage-top{position:absolute;top:0;right:0;left:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;z-index:3}
+.stage-brand img{height:38px;width:auto;display:block}
+.onair{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#f3d98a;border:1px solid rgba(201,162,39,.5);border-radius:2px;padding:5px 10px;background:rgba(0,0,0,.35)}
+.onair i{width:8px;height:8px;border-radius:50%;background:#d22f2f;animation:blip 1.8s ease-in-out infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.25}}
+.presenter{position:absolute;left:0;right:0;bottom:0;height:88%;display:flex;align-items:flex-end;justify-content:center;z-index:2}
+.presenter svg{height:100%;width:auto;display:block}
+.presenter .fig{animation:breathe 5.5s ease-in-out infinite;transform-origin:200px 300px}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.presenter .eye{animation:blink 6.5s infinite;transform-origin:center}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.eq{position:absolute;left:14px;bottom:56px;display:flex;align-items:flex-end;gap:3px;height:30px;z-index:3;background:rgba(0,0,0,.45);border:1px solid rgba(201,162,39,.25);border-radius:2px;padding:5px 7px}
+.eq span{width:4px;height:22%;background:var(--gold);border-radius:1px;animation:eqbar .85s ease-in-out infinite alternate;animation-play-state:paused;opacity:.75}
+.eq.playing span{animation-play-state:running;opacity:1}
+.eq span:nth-child(2n){animation-duration:1.05s}.eq span:nth-child(3n){animation-duration:.7s}
+.eq span:nth-child(1){height:55%;animation-delay:0s}.eq span:nth-child(2){height:35%}.eq span:nth-child(3){height:70%}.eq span:nth-child(4){height:45%}.eq span:nth-child(5){height:85%}.eq span:nth-child(6){height:40%}.eq span:nth-child(7){height:65%}.eq span:nth-child(8){height:50%}.eq span:nth-child(9){height:80%}.eq span:nth-child(10){height:38%}.eq span:nth-child(11){height:60%}.eq span:nth-child(12){height:48%}.eq span:nth-child(1){animation-delay:0s}.eq span:nth-child(2){animation-delay:.15s}.eq span:nth-child(3){animation-delay:.3s}.eq span:nth-child(4){animation-delay:.05s}.eq span:nth-child(5){animation-delay:.25s}.eq span:nth-child(6){animation-delay:.4s}.eq span:nth-child(7){animation-delay:.1s}.eq span:nth-child(8){animation-delay:.35s}.eq span:nth-child(9){animation-delay:.2s}.eq span:nth-child(10){animation-delay:.45s}.eq span:nth-child(11){animation-delay:.08s}.eq span:nth-child(12){animation-delay:.3s}
+@keyframes eqbar{from{height:16%}to{height:100%}}
+.stage-cap{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:12px;color:#cfcfd4;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);padding:16px 10px 8px;z-index:3}
+.cap-live{color:var(--gold);font-weight:700}
+.player{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0 6px}
+.playbtn{background:var(--gold);color:#0a0a0b;border:0;border-radius:3px;font-family:inherit;font-size:17px;font-weight:800;padding:14px 28px;cursor:pointer;width:100%;max-width:420px}
+.playbtn:disabled{background:#2a2a30;color:#8b8b93;cursor:not-allowed}
+.pstate{font-size:13.5px;color:var(--ink-2);text-align:center}
+.studio-block{margin-top:26px}
+.studio-heads li{border-bottom:1px solid var(--line);padding:12px 0;font-size:15px;line-height:1.8}
+.studio-heads li a{color:#ececec}
+.studio-heads li a:hover{color:var(--gold2)}
+.bd-archive{list-style:none;padding:0;margin:0}
+.bd-archive li{border-bottom:1px solid var(--line)}
+.bd-archive a{display:flex;justify-content:space-between;align-items:center;padding:14px 2px;font-size:15px}
+.bd-archive a:hover{color:var(--gold2)}
+.bd-archive .dur{font-size:12.5px;color:var(--ink-2)}
+.studio-note{margin-top:26px;font-size:12.5px;color:var(--ink-2);line-height:1.9;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:640px){.stage{aspect-ratio:4/3}.stage-brand img{height:30px}.studio-page{padding-top:10px}}
 nav.main ul{display:flex;flex-wrap:wrap;gap:2px;margin:0;padding:0;list-style:none}
 nav.main a{display:block;padding:11px 12px;font-size:14.5px;font-weight:600;white-space:nowrap;border-bottom:2px solid transparent;color:#dcdce0}
 nav.main a:hover,nav.main a.on{border-bottom-color:var(--gold);color:var(--gold2)}
 main{padding:28px 0 44px}
+.sitecover{margin:0 0 26px;border:1px solid var(--line);border-radius:2px;overflow:hidden;background:#0a0a0b}
+@media(max-width:700px){.sitecover{display:none}}
+.sitecover img{width:100%;height:240px;object-fit:cover;object-position:center}
 .chip{display:inline-block;background:var(--gold);color:#0a0a0b;font-size:12px;font-weight:700;padding:3px 11px;border-radius:2px;letter-spacing:.01em}
 .chip.gray{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
 .meta{color:var(--muted);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -206,7 +275,8 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
 }
 @media(max-width:620px){
   body{font-size:16px}
-  .brand .ar{font-size:28px}
+  .brand img{height:54px}
+  .sitecover img{height:130px}
   .lead .cover{aspect-ratio:2/1}
   nav.main ul{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   nav.main ul::-webkit-scrollbar{display:none}
@@ -222,6 +292,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
 """
 
 ALL_SECTIONS = []
+TICKER_HTML = ""
 
 def set_sections(posts):
     global ALL_SECTIONS
@@ -274,7 +345,8 @@ def head(title, desc, path, og_type="website", image=None, extra="", published=N
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{img}">
 <link rel="alternate" type="application/rss+xml" title="{esc(D.SITE_NAME)}" href="{BASE}/rss.xml">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
@@ -285,22 +357,42 @@ def head(title, desc, path, og_type="website", image=None, extra="", published=N
 
 def header(active=None):
     today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2)))
-    lis = []
-    for name, href in nav_items():
+    links = [("الرئيسية", "/"), ("استوديو الأخبار", "/studio/")] + [(n, f"/section/{s}/") for n, s in ALL_SECTIONS] + [("أخبار المحافظات", "/governorates/")]
+    parts = []
+    for name, href in links:
         cls = ' class="on"' if href == active else ""
-        lis.append(f'<li><a href="{href}"{cls}>{esc(name)}</a></li>')
-    items = "".join(lis)
+        parts.append(f'<a href="{href}"{cls}>{esc(name)}</a>')
+    items = "".join(parts)
     return f"""<header>
   <div class="topbar"><div class="wrap">
     <span class="brandline">{esc(D.SITE_TAGLINE)}</span>
     <span>{ar_date(today)}</span>
   </div></div>
   <div class="wrap masthead">
-    <a class="brand" href="/"><span class="ar">صدى <b>الجمهورية</b></span><span class="en">{esc(D.SITE_NAME_EN)}</span></a>
+    <a class="brand" href="/"><img src="/assets/logo-mark.png" alt="صدى الجمهورية" height="72" width="118"></a>
     <div class="brand-side">أخبار المحافظات والأحداث المحلية<br>في جميع محافظات مصر</div>
   </div>
-  <nav class="main"><div class="wrap"><ul>{items}</ul></div></nav>
-</header>"""
+  {TICKER_HTML}
+  <nav class="main"><div class="wrap navrow">
+    <button class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="drawer"><span class="bars">☰</span> الأقسام</button>
+    <a class="navhome{" on" if active == "/" else ""}" href="/">الرئيسية</a>
+  </div></nav>
+</header>
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-head"><span>الأقسام</span><button id="closeBtn" aria-label="إغلاق">✕</button></div>
+  <div class="drawer-list">{items}</div>
+</div>
+<script>
+(function(){{
+  var b=document.getElementById('menuBtn'), d=document.getElementById('drawer'), c=document.getElementById('closeBtn');
+  if(!b||!d) return;
+  function open(){{ d.hidden=false; b.setAttribute('aria-expanded','true'); document.body.style.overflow='hidden'; }}
+  function close(){{ d.hidden=true; b.setAttribute('aria-expanded','false'); document.body.style.overflow=''; }}
+  b.addEventListener('click', open);
+  if(c) c.addEventListener('click', close);
+  d.addEventListener('click', function(e){{ if(e.target.tagName==='A') close(); }});
+}})();
+</script>"""
 
 def footer():
     govs = "".join(f'<li><a href="/gov/{s}/">{esc(n)}</a></li>' for n,s,_ in D.GOVERNORATES[:9])
@@ -309,6 +401,7 @@ def footer():
     return f"""<footer class="site"><div class="wrap">
   <div class="cols3">
     <div>
+      <img src="/assets/logo-mark.png" alt="صدى الجمهورية" height="56" style="height:56px;width:auto;margin-bottom:12px">
       <h4>صدى الجمهورية</h4>
       <p style="margin:0 0 12px;line-height:1.9">موقع إخباري مصري يتابع أخبار المحافظات والأحداث المحلية في جميع محافظات مصر، وينشر الأخبار مع ذكر مصادرها.</p>
       <p style="margin:0"><a href="/about/">من نحن</a> · <a href="/governorates/">أخبار المحافظات</a> · <a href="/rss.xml">RSS</a></p>
@@ -425,6 +518,8 @@ def build_home(posts):
     govchips = "".join(f'<a href="/gov/{s}/">{esc(n)}</a>' for n,s,_ in D.GOVERNORATES)
     cats = "".join(f'<li><a href="/section/{s}/">{esc(n)}</a><span>{ar_num(sum(1 for p in posts if p.get("section")==n))}</span></li>' for n,s in ALL_SECTIONS)
     body = f"""<main><div class="wrap">
+  <div class="sitecover"><img src="/assets/cover-strip.jpg" alt="صدى الجمهورية — أخبار مصر والمحافظات" width="1600" height="400"></div>
+  <a class="studiobanner" href="/studio/"><span class="sbi">▶</span><span class="sbt"><b>استوديو صدى الجمهورية</b><span>بوليتين اليوم بالصوت — عناوين الأخبار بصوت المذيع</span></span></a>
   {hero}
   <div class="cols">
     <section>
@@ -563,6 +658,71 @@ def build_gov_index(posts):
     page("/governorates/", f"أخبار المحافظات — {D.SITE_NAME}",
          "أخبار جميع محافظات مصر مرتبة حسب المحافظة على صدى الجمهورية.", body, active="/governorates/")
 
+def load_bulletins():
+    f = CONTENT.parent / "bulletins.json"
+    if not f.exists():
+        return []
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    d.sort(key=lambda b: b.get("date", ""), reverse=True)
+    return d
+
+
+def build_studio(posts):
+    tz = datetime.timezone(datetime.timedelta(hours=2))
+    today = datetime.datetime.now(tz).date()
+    today_iso = today.isoformat()
+    bds = load_bulletins()
+    cur = next((b for b in bds if b.get("date") == today_iso), bds[0] if bds else None)
+    heads = [p for p in posts if parse_dt(p["date"]).astimezone(tz).date() == today]
+    if not heads:
+        heads = posts[:8]
+    hl = "".join(f'<li><a href="/news/{p["slug"]}/">{esc(p["title"])}</a></li>' for p in heads[:8])
+    if not hl:
+        hl = '<li><span class="empty">لا توجد عناوين منشورة اليوم بعد.</span></li>'
+    arch = ""
+    for b in bds:
+        lab = b.get("label") or ar_date(datetime.datetime.fromisoformat(b["date"]).replace(tzinfo=tz))
+        dur = f'<span class="dur">{esc(b["duration"])}</span>' if b.get("duration") else ""
+        arch += f'<li><a href="/studio/?d={esc(b["date"])}"><span>{esc(lab)}</span>{dur}</a></li>'
+    if not arch:
+        arch = '<li><span class="empty">لم يُسجَّل بوليتين بعد. أول بوليتين يظهر هنا بعد نشره.</span></li>'
+    if cur is None:
+        state = "لم يُجهَّز بوليتين بعد. سيظهر هنا بعد نشره."
+        src = ""
+        disabled = "disabled"
+    elif cur.get("date") == today_iso:
+        state = "بوليتين اليوم جاهز — اضغط للتشغيل."
+        src = "/assets/bulletin/" + cur["file"]
+        disabled = ""
+    else:
+        lab = cur.get("label") or ar_date(datetime.datetime.fromisoformat(cur["date"]).replace(tzinfo=tz))
+        state = f"بوليتين اليوم لم يُجهَّز بعد. أحدث بوليتين متاح: {lab}."
+        src = "/assets/bulletin/" + cur["file"]
+        disabled = ""
+    if cur is not None and cur.get("date") == today_iso:
+        cur_label = cur.get("label") or ar_date(today)
+    elif cur is not None:
+        cur_label = cur.get("label") or ar_date(datetime.datetime.fromisoformat(cur["date"]).replace(tzinfo=tz))
+    else:
+        cur_label = ar_date(today)
+    data = json.dumps([{"date": b.get("date"), "file": b.get("file"),
+                        "label": b.get("label") or b.get("date")} for b in bds], ensure_ascii=False)
+    tpl = (CONTENT.parent.parent / "studio_template.html").read_text(encoding="utf-8")
+    body = (tpl.replace("%%CUR_SRC%%", esc(src))
+              .replace("%%CUR_LABEL%%", esc(cur_label))
+              .replace("%%STATE%%", esc(state))
+              .replace("%%BTN_DISABLED%%", disabled)
+              .replace("%%HEADLINES%%", hl)
+              .replace("%%ARCHIVE%%", arch)
+              .replace("%%BD_JSON%%", data))
+    page("/studio/", f"استوديو الأخبار — بوليتين اليوم | {D.SITE_NAME}",
+         "استوديو صدى الجمهورية: بوليتين الأخبار اليومي بالصوت مع عناوين اليوم وأرشيف البوليتين.",
+         body, active="/studio/")
+
+
 def build_about():
     body = f"""<main><div class="wrap">
   <div class="crumbs"><a href="/">الرئيسية</a> › من نحن</div>
@@ -578,7 +738,8 @@ def build_about():
 def build_sitemap(posts):
     urls = [("/", posts[0]["date"] if posts else None, "daily", "1.0"),
             ("/governorates/", posts[0]["date"] if posts else None, "daily", "0.8"),
-            ("/about/", None, "monthly", "0.3")]
+            ("/about/", None, "monthly", "0.3"),
+            ("/studio/", posts[0]["date"] if posts else None, "daily", "0.7")]
     urls += [(f"/section/{s}/", None, "daily", "0.6") for _,s in ALL_SECTIONS]
     urls += [(f"/gov/{s}/", None, "daily", "0.6") for _,s,_ in D.GOVERNORATES]
     urls += [(f"/news/{p['slug']}/", p["date"], "weekly", "0.9") for p in posts]
@@ -611,6 +772,23 @@ def build_404():
 </div></main>"""
     page("/404.html", f"الصفحة غير موجودة — {D.SITE_NAME}", "الصفحة غير موجودة.", body)
 
+def build_ticker(posts):
+    global TICKER_HTML
+    if not posts:
+        TICKER_HTML = ""
+        return
+    tz = datetime.timezone(datetime.timedelta(hours=2))
+    today = datetime.datetime.now(tz).date()
+    todays = [p for p in posts if parse_dt(p["date"]).astimezone(tz).date() == today]
+    chosen = todays[:8] if len(todays) >= 3 else (todays + [p for p in posts if p not in todays])[:8]
+    if not chosen:
+        TICKER_HTML = ""
+        return
+    items = "".join(f'<span dir="rtl">{esc(p["title"])}</span>' for p in reversed(chosen))
+    TICKER_HTML = (f'<div class="ticker"><div class="ticker-inner">'
+                   f'<div class="ticker-label">عاجل</div><div class="ticker-view">'
+                   f'<div class="ticker-track">{items}{items}</div></div></div></div>')
+
 def main():
     posts = load_posts()
     for p in posts:
@@ -619,6 +797,7 @@ def main():
         if "governorate" not in p:
             p["governorate"] = "مصر"
     set_sections(posts)
+    build_ticker(posts)
     build_home(posts)
     for p in posts:
         build_article(p, posts)
@@ -627,6 +806,7 @@ def main():
     for s in ALL_SECTIONS:
         build_section(s, posts)
     build_gov_index(posts)
+    build_studio(posts)
     build_about()
     build_sitemap(posts)
     build_rss(posts)
