@@ -146,6 +146,8 @@ nav.main{border-bottom:1px solid var(--line);background:#0a0a0b;position:sticky;
 .studiobanner .sbt b{font-size:16px;color:var(--gold2)}
 .studiobanner .sbt span{font-size:13px;color:var(--ink-2)}
 .studio-page{padding:16px 0 70px}
+.studio-h1{font-family:"Tajawal","Cairo",sans-serif;font-size:26px;font-weight:800;color:#fff;margin:0 0 4px;border-inline-start:3px solid var(--gold);padding-inline-start:10px;line-height:1.4}
+.studio-sub{font-size:13.5px;color:var(--ink-2);margin:0 0 14px}
 .stage{position:relative;background:radial-gradient(115% 85% at 50% 0%,#171219 0%,#0a0a0d 55%,#050506 100%);border:1px solid var(--line);border-radius:4px;overflow:hidden;aspect-ratio:16/9;max-height:420px;margin:0 auto}
 .stage-glow{position:absolute;left:50%;top:-30%;width:70%;height:80%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(201,162,39,.28),transparent 70%);pointer-events:none}
 .stage-top{position:absolute;top:0;right:0;left:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;z-index:3}
@@ -722,7 +724,7 @@ def build_studio(posts):
               .replace("%%HEADLINES%%", hl)
               .replace("%%ARCHIVE%%", arch)
               .replace("%%BD_JSON%%", data))
-    page("/studio/", f"استوديو الأخبار — بوليتين اليوم | {D.SITE_NAME}",
+    page("/studio/", f"استوديو صدى الجمهورية — بوليتين اليوم | {D.SITE_NAME}",
          "استوديو صدى الجمهورية: بوليتين الأخبار اليومي بالصوت مع عناوين اليوم وأرشيف البوليتين.",
          body, active="/studio/")
 
