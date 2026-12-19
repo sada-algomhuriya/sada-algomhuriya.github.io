@@ -185,6 +185,9 @@ nav.main{border-bottom:1px solid var(--line);background:#0a0a0b;position:sticky;
 .bd-archive a{display:flex;justify-content:space-between;align-items:center;padding:14px 2px;font-size:15px}
 .bd-archive a:hover{color:var(--gold2)}
 .bd-archive .dur{font-size:12.5px;color:var(--ink-2)}
+.studio-block video{width:100%;max-width:520px;display:block;margin:0 auto;border:1px solid var(--line);border-radius:3px;background:#000}
+.vnote{text-align:center;font-size:13px;color:var(--ink-2);margin:10px 0 0}
+.vnote a{color:var(--gold2)}
 .studio-note{margin-top:26px;font-size:12.5px;color:var(--ink-2);line-height:1.9;border-top:1px solid var(--line);padding-top:14px}
 @media(max-width:700px){.masthead .brand,.masthead .brand-side{display:none}.brand-cover{display:block;width:100%}.brand-cover img{width:100%;height:auto;display:block}}
 @media(max-width:640px){.stage{aspect-ratio:4/3}.stage-brand img{height:30px}.studio-page{padding-top:10px}}
@@ -782,7 +785,9 @@ def build_studio(posts):
         btn_text = "البوليتين قيد الإعداد"
         cur_label = f"بوليتين اليوم — {ar_date(now)}"
 
+    vid_src = "/assets/bulletin/" + cur["video"] if (cur and cur.get("video")) else ""
     data = json.dumps([{"date": b.get("date"), "file": b.get("file"),
+                        "video": b.get("video") or "",
                         "time": bulletin_at(b, tz).strftime("%H%M"),
                         "label": bulletin_title(b, tz)} for b in bds], ensure_ascii=False)
     tpl = (CONTENT.parent.parent / "studio_template.html").read_text(encoding="utf-8")
@@ -794,6 +799,8 @@ def build_studio(posts):
               .replace("%%BTN_TEXT%%", esc(btn_text))
               .replace("%%HEADLINES%%", hl)
               .replace("%%ARCHIVE%%", arch)
+              .replace("%%VIDEO_SRC%%", esc(vid_src))
+              .replace("%%VIDEO_HIDDEN%%", "" if vid_src else 'style="display:none"')
               .replace("%%BD_JSON%%", data))
     page("/studio/", f"استوديو صدى الجمهورية — بوليتين اليوم | {D.SITE_NAME}",
          "استوديو صدى الجمهورية: بوليتين الأخبار بالصوت، يتجدد مع كل دفعة أخبار، مع عناوين اليوم وأرشيف البوليتين.",

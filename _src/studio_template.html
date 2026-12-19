@@ -63,6 +63,12 @@
     <audio id="aud" preload="metadata" src="%%CUR_SRC%%"></audio>
   </div>
 
+  <section class="studio-block" id="vwrap" %%VIDEO_HIDDEN%%>
+    <h2 class="sec-title">نسخة الفيديو — جاهزة للنشر</h2>
+    <video id="vid" controls playsinline preload="metadata" src="%%VIDEO_SRC%%"></video>
+    <p class="vnote"><a href="%%VIDEO_SRC%%" download>تحميل الفيديو (MP4، مربع ١:١)</a></p>
+  </section>
+
   <section class="studio-block">
     <h2 class="sec-title">عناوين بوليتين اليوم</h2>
     <ul class="list studio-heads">%%HEADLINES%%</ul>
@@ -91,11 +97,21 @@
   if (cur) {
     aud.src = '/assets/bulletin/' + cur.file;
     cap.textContent = cur.label || cur.date;
+    var vw = document.getElementById('vwrap'), vv = document.getElementById('vid');
+    if (vw && vv) {
+      if (cur.video) { vv.src = '/assets/bulletin/' + cur.video; vw.style.display = ''; }
+      else { vv.removeAttribute('src'); vw.style.display = 'none'; }
+    }
   }
   btn.addEventListener('click', function(){
     if (!aud.getAttribute('src')) return;
     if (aud.paused) { aud.play(); } else { aud.pause(); }
   });
+  var vid = document.getElementById('vid');
+  if (vid) {
+    vid.addEventListener('play', function(){ if (!aud.paused) aud.pause(); });
+    aud.addEventListener('play', function(){ if (!vid.paused) vid.pause(); });
+  }
   aud.addEventListener('play', function(){ btn.textContent = '❚❚ إيقاف مؤقت'; eq.classList.add('playing'); st.textContent = 'يُشغَّل الآن'; });
   aud.addEventListener('pause', function(){ btn.textContent = '▶ تشغيل بوليتين اليوم'; eq.classList.remove('playing'); st.textContent = 'متوقف'; });
   aud.addEventListener('ended', function(){ btn.textContent = '▶ إعادة التشغيل'; eq.classList.remove('playing'); st.textContent = 'انتهى البوليتين'; });

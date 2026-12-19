@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Render a square (1:1) bulletin video from the day's audio + headlines.
+
+  python3 _src/bulletin_video.py --audio assets/bulletin/2026-12-19-0745.mp3 \
+      --date 2026-12-19 --out assets/bulletin/2026-12-19-0745.mp4
+
+Gold-on-black cards, brand mark on every card, site address at the end.
+Card durations follow the spoken weight of each item so the picture tracks the voice.
+"""
+import argparse
+import datetime
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "_src"))
+import data as D  # noqa: E402
+from build import load_posts, parse_dt, ar_date  # noqa: E402
+
+W = H = 1080
+FPS = 15
+GOLD = (201, 162, 39)
+GOLD2 = (243, 217, 138)
+INK = (9, 9, 11)
+WHITE = (238, 238, 241)
+MUTED = (152, 152, 160)
+FONT_PATH = ROOT / "_src" / "fonts" / "Cairo-VF.ttf"
+LOGO = ROOT / "assets" / "logo-mark.png"
+SITE = "sada-algomhuriya.github.io"
+
+
+def font(size, weight="Bold"):
+    f = ImageFont.truetype(str(FONT_PATH), size)
+    try:
+        f.set_variation_by_name(weight)
+    except Exception:
+        pass
+    return f
+
+
+def rtl(d, xy, text, f, fill, anchor="ra"):
+    d.text(xy, text, font=f, fill=fill, anchor=anchor, direction="rtl", language="ar")
+
+
+def wrap(d, text, f, maxw):
+    lines, cur = [], ""
+    for w in text.split():
+        t = (cur + " " + w).strip()
+        if d.textlength(t, font=f) <= maxw or not cur:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def background():
+    img = Image.new("RGB", (W, H), INK)
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        k = y / H
+        d.line([(0, y), (W, y)], fill=(int(12 - 4 * k), int(12 - 4 * k), int(15 - 4 * k)))
+    glow = Image.new("L", (W, H), 0)
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse([W * 0.35, -H * 0.35, W * 1.25, H * 0.45], fill=70)
+    glow = glow.filter(ImageFilter.GaussianBlur(120))
+    img.paste(Image.new("RGB", (W, H), (58, 46, 14)), (0, 0), glow)
+    return img
+
+
+def logo_img(h):
+    lg = Image.open(LOGO).convert("RGBA")
+    r = h / lg.height
+    return lg.resize((int(lg.width * r), h), Image.LANCZOS)
+
+
+def paste_logo(img, h, center=None, right=None, top=60):
+    lg = logo_img(h)
+    x = center - lg.width // 2 if center is not None else W - right - lg.width
+    img.paste(lg, (x, top), lg)
+
+
+def card_intro(bg, when):
+    img = bg.copy()
+    d = ImageDraw.Draw(img)
+    paste_logo(img, 230, center=W // 2, top=300)
+    f_t = font(74)
+    rtl(d, (W // 2, 640), "بوليتين صدى الجمهورية", f_t, WHITE, anchor="ma")
+    bb = d.textbbox((W // 2, 640), "بوليتين صدى الجمهورية", font=f_t, anchor="ma", direction="rtl", language="ar")
+    d.line([(W // 2 - 130, bb[3] + 30), (W // 2 + 130, bb[3] + 30)], fill=GOLD, width=4)
+    rtl(d, (W // 2, 780), ar_date(when), font(42), GOLD2, anchor="ma")
+    rtl(d, (W // 2, 860), "أخبار مصر والمحافظات — كل خبر بمصدره", font(34), MUTED, anchor="ma")
+    return img
+
+
+def card_item(bg, post, when, idx, total):
+    img = bg.copy()
+    d = ImageDraw.Draw(img)
+    paste_logo(img, 62, right=70, top=58)
+    rtl(d, (70, 88), ar_date(when), font(30), MUTED, anchor="la")
+    d.line([(70, 156), (W - 70, 156)], fill=(46, 46, 52), width=2)
+    d.line([(W - 70 - 210, 156), (W - 70, 156)], fill=GOLD, width=2)
+
+    sec = post.get("section") or "أخبار"
+    f_chip = font(32)
+    cw = d.textlength(sec, font=f_chip) + 56
+    top = 236
+    d.rounded_rectangle([W - 70 - cw, top, W - 70, top + 62], radius=3, fill=GOLD)
+    rtl(d, (W - 70 - 28, top + 12), sec, f_chip, (10, 10, 11))
+
+    f_h = font(62)
+    lines = wrap(d, post["title"], f_h, W - 150)[:5]
+    y = top + 130
+    for ln in lines:
+        rtl(d, (W - 70, y), ln, f_h, WHITE)
+        y += 88
+
+    if post.get("dek"):
+        f_d = font(34)
+        dlines = wrap(d, post["dek"], f_d, W - 170)[:3]
+        y += 26
+        for ln in dlines:
+            rtl(d, (W - 70, y), ln, f_d, (188, 188, 196))
+            y += 56
+
+    d.line([(70, H - 170), (W - 70, H - 170)], fill=(40, 40, 46), width=2)
+    rtl(d, (W - 70, H - 150), SITE, font(30), GOLD2)
+    d.text((70, H - 150), f"{idx} / {total}", font=font(30), fill=MUTED, anchor="la")
+    return img
+
+
+def card_outro(bg):
+    img = bg.copy()
+    d = ImageDraw.Draw(img)
+    paste_logo(img, 210, center=W // 2, top=310)
+    f_o = font(66)
+    rtl(d, (W // 2, 640), "الخبر من مصدره", f_o, GOLD2, anchor="ma")
+    bb = d.textbbox((W // 2, 640), "الخبر من مصدره", font=f_o, anchor="ma", direction="rtl", language="ar")
+    d.line([(W // 2 - 130, bb[3] + 30), (W // 2 + 130, bb[3] + 30)], fill=GOLD, width=4)
+    rtl(d, (W // 2, 780), SITE, font(46), WHITE, anchor="ma")
+    rtl(d, (W // 2, 860), "صدى الجمهورية — أخبار كل محافظات مصر", font(32), MUTED, anchor="ma")
+    return img
+
+
+def weight(p):
+    return max(8, len((p.get("title", "") + " " + p.get("dek", "")).split()))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--audio", required=True)
+    ap.add_argument("--date", default=None)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--top", type=int, default=6)
+    ap.add_argument("--intro", type=float, default=3.2)
+    ap.add_argument("--outro", type=float, default=4.0)
+    a = ap.parse_args()
+
+    audio = Path(a.audio)
+    if not audio.exists():
+        sys.exit("audio not found: " + str(audio))
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                "-of", "default=nw=1:nk=1", str(audio)],
+                               capture_output=True, text=True).stdout.strip())
+    tz = datetime.timezone(datetime.timedelta(hours=2))
+    when = datetime.datetime.fromisoformat(a.date).replace(tzinfo=tz) if a.date else datetime.datetime.now(tz)
+    posts = [p for p in load_posts() if parse_dt(p["date"]).astimezone(tz).date() == when.date()][: a.top]
+    if not posts:
+        sys.exit("no posts for that date")
+
+    total_w = sum(weight(p) for p in posts)
+    body = max(10.0, dur - a.intro - a.outro)
+    segs = [(card_intro(bg := background(), when), a.intro)]
+    for i, p in enumerate(posts, 1):
+        segs.append((card_item(bg, p, when, i, len(posts)), body * weight(p) / total_w))
+    segs.append((card_outro(bg), a.outro))
+
+    tmp = Path(tempfile.mkdtemp(prefix="bdvideo-"))
+    n = 0
+    bar_total = int(sum(s[1] for s in segs) * FPS)
+    for img, sdur in segs:
+        frames = max(1, int(round(sdur * FPS)))
+        for k in range(frames):
+            fr = img.copy()
+            d = ImageDraw.Draw(fr)
+            prog = min(1.0, (n + 1) / bar_total)
+            d.rectangle([0, H - 8, W, H], fill=(26, 26, 30))
+            d.rectangle([0, H - 8, int(W * prog), H], fill=GOLD)
+            fr.save(tmp / f"f{n:05d}.jpg", quality=90)
+            n += 1
+    print(f"frames: {n}  ({n / FPS:.1f}s)")
+
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error",
+           "-framerate", str(FPS), "-i", str(tmp / "f%05d.jpg"),
+           "-i", str(audio),
+           "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-pix_fmt", "yuv420p",
+           "-r", "30", "-c:a", "aac", "-b:a", "128k", "-shortest",
+           "-movflags", "+faststart", str(out)]
+    subprocess.run(cmd, check=True)
+    shutil.rmtree(tmp, ignore_errors=True)
+    size = out.stat().st_size
+    print(f"video: {out}  {size/1e6:.2f} MB  {dur:.1f}s")
+
+
+if __name__ == "__main__":
+    main()

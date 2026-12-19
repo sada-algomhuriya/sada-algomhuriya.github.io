@@ -35,6 +35,7 @@ def main():
     ap.add_argument("--label", default=None, help="Arabic label, default: Arabic date")
     ap.add_argument("--duration", default=None, help="display duration, e.g. 3:20")
     ap.add_argument("--no-push", action="store_true")
+    ap.add_argument("--no-video", action="store_true", help="skip the square MP4 render")
     a = ap.parse_args()
 
     src = Path(a.file)
@@ -71,7 +72,18 @@ def main():
             dur = f"{secs // 60}:{secs % 60:02d}"
         except Exception:
             dur = ""
-    bds.append({"date": day, "slot": slot, "file": name, "at": now.isoformat(timespec="seconds"),
+    video = ""
+    if not a.no_video:
+        try:
+            vid_name = name.rsplit(".", 1)[0] + ".mp4"
+            subprocess.run([sys.executable, str(ROOT / "_src" / "bulletin_video.py"),
+                            "--audio", str(DEST / name), "--date", day,
+                            "--out", str(DEST / vid_name)], check=True)
+            video = vid_name
+        except Exception as e:
+            print("video render failed:", e)
+    bds.append({"date": day, "slot": slot, "file": name, "video": video,
+                "at": now.isoformat(timespec="seconds"),
                 "label": a.label or "", "duration": dur})
     bds.sort(key=lambda b: b.get("at") or b.get("date"), reverse=True)
     CONTENT.write_text(json.dumps(bds, ensure_ascii=False, indent=1), encoding="utf-8")

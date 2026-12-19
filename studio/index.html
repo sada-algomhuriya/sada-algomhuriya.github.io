@@ -125,6 +125,9 @@ nav.main{border-bottom:1px solid var(--line);background:#0a0a0b;position:sticky;
 .bd-archive a{display:flex;justify-content:space-between;align-items:center;padding:14px 2px;font-size:15px}
 .bd-archive a:hover{color:var(--gold2)}
 .bd-archive .dur{font-size:12.5px;color:var(--ink-2)}
+.studio-block video{width:100%;max-width:520px;display:block;margin:0 auto;border:1px solid var(--line);border-radius:3px;background:#000}
+.vnote{text-align:center;font-size:13px;color:var(--ink-2);margin:10px 0 0}
+.vnote a{color:var(--gold2)}
 .studio-note{margin-top:26px;font-size:12.5px;color:var(--ink-2);line-height:1.9;border-top:1px solid var(--line);padding-top:14px}
 @media(max-width:700px){.masthead .brand,.masthead .brand-side{display:none}.brand-cover{display:block;width:100%}.brand-cover img{width:100%;height:auto;display:block}}
 @media(max-width:640px){.stage{aspect-ratio:4/3}.stage-brand img{height:30px}.studio-page{padding-top:10px}}
@@ -335,6 +338,12 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
     <audio id="aud" preload="metadata" src="/assets/bulletin/2026-12-19-0745.mp3"></audio>
   </div>
 
+  <section class="studio-block" id="vwrap" >
+    <h2 class="sec-title">نسخة الفيديو — جاهزة للنشر</h2>
+    <video id="vid" controls playsinline preload="metadata" src="/assets/bulletin/2026-12-19-0745.mp4"></video>
+    <p class="vnote"><a href="/assets/bulletin/2026-12-19-0745.mp4" download>تحميل الفيديو (MP4، مربع ١:١)</a></p>
+  </section>
+
   <section class="studio-block">
     <h2 class="sec-title">عناوين بوليتين اليوم</h2>
     <ul class="list studio-heads"><li><a href="/news/20261219-aldqhlya-qta-almyah-12-saaa-an-qra-btmy-alamdyd-wdaf-aldghwt/">الدقهلية.. قطع المياه ١٢ ساعة عن قرى بتمي الأمديد وضعف الضغوط في ٤ مراكز السبت</a></li><li><a href="/news/20261219-alywm-anqtaa-wdaf-almyah-fy-3-mhafzat-almwaayd-walmnatq/">اليوم.. انقطاع وضعف المياه في ٣ محافظات.. المواعيد والمناطق</a></li><li><a href="/news/20261219-alarsad-tqs-matdl-nhara-wbard-lyla-wshbwra-kthyfa-ala-shmal/">الأرصاد: طقس معتدل نهارًا وبارد ليلًا وشبورة كثيفة على شمال البلاد صباح السبت</a></li></ul>
@@ -348,7 +357,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
   <p class="studio-note">البوليتين يُسجَّل بصوت مذيع عربي كل يوم. الأصوات والتعليقات في البوليتين من إعداد تحرير صدى الجمهورية، ولا تُنشر فيه أي مادة صوتية بغير صوت المذيع.</p>
 </div></main>
 
-<script id="bd-data" type="application/json">[{"date": "2026-12-19", "file": "2026-12-19-0745.mp3", "time": "0745", "label": "بوليتين الصبح — السبت ١٩ ديسمبر ٢٠٢٦"}]</script>
+<script id="bd-data" type="application/json">[{"date": "2026-12-19", "file": "2026-12-19-0745.mp3", "video": "2026-12-19-0745.mp4", "time": "0745", "label": "بوليتين الصبح — السبت ١٩ ديسمبر ٢٠٢٦"}]</script>
 <script>
 (function(){
   var data = JSON.parse(document.getElementById('bd-data').textContent || '[]');
@@ -363,11 +372,21 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
   if (cur) {
     aud.src = '/assets/bulletin/' + cur.file;
     cap.textContent = cur.label || cur.date;
+    var vw = document.getElementById('vwrap'), vv = document.getElementById('vid');
+    if (vw && vv) {
+      if (cur.video) { vv.src = '/assets/bulletin/' + cur.video; vw.style.display = ''; }
+      else { vv.removeAttribute('src'); vw.style.display = 'none'; }
+    }
   }
   btn.addEventListener('click', function(){
     if (!aud.getAttribute('src')) return;
     if (aud.paused) { aud.play(); } else { aud.pause(); }
   });
+  var vid = document.getElementById('vid');
+  if (vid) {
+    vid.addEventListener('play', function(){ if (!aud.paused) aud.pause(); });
+    aud.addEventListener('play', function(){ if (!vid.paused) vid.pause(); });
+  }
   aud.addEventListener('play', function(){ btn.textContent = '❚❚ إيقاف مؤقت'; eq.classList.add('playing'); st.textContent = 'يُشغَّل الآن'; });
   aud.addEventListener('pause', function(){ btn.textContent = '▶ تشغيل بوليتين اليوم'; eq.classList.remove('playing'); st.textContent = 'متوقف'; });
   aud.addEventListener('ended', function(){ btn.textContent = '▶ إعادة التشغيل'; eq.classList.remove('playing'); st.textContent = 'انتهى البوليتين'; });
