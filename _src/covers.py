@@ -218,3 +218,24 @@ if __name__ == "__main__":
     ap.add_argument("--date", default="")
     a = ap.parse_args()
     print(make_cover(a.out, a.title, a.gov, a.section, a.date))
+
+
+def frame_poster(out_path, src_path, w=1200, h=675):
+    """Place a supplied poster whole in a wide frame: blurred, darkened sides, gold hairline."""
+    from PIL import ImageFilter
+    poster = Image.open(src_path).convert("RGB")
+    bg = _crop_cover(poster, w, h).filter(ImageFilter.GaussianBlur(28))
+    bg = Image.eval(bg, lambda v: int(v * 0.42))
+    ph = h - 40
+    pw = int(round(poster.width * ph / poster.height))
+    if pw > w - 80:
+        pw = w - 80
+        ph = int(round(poster.height * pw / poster.width))
+    small = poster.resize((pw, ph), Image.LANCZOS)
+    bg.paste(small, ((w - pw) // 2, (h - ph) // 2))
+    d = ImageDraw.Draw(bg)
+    x0, y0 = (w - pw) // 2, (h - ph) // 2
+    d.rectangle([x0, y0, x0 + pw - 1, y0 + ph - 1], outline=GOLD, width=2)
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    bg.save(out_path, "JPEG", quality=90, optimize=True, progressive=True)
+    return out_path

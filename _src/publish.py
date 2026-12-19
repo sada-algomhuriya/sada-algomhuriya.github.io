@@ -145,12 +145,11 @@ def main():
     if not a.keep_digits:
         title_ar = to_ar_digits(title_ar)
     if a.image:
+        # صورة المُحرِّر كما هي: تُعرض كاملة داخل إطار عريض بدل قصّها
         img_rel = f"/assets/covers/{slug}.jpg"
-        covers.make_cover(ROOT / img_rel.lstrip("/"), title_ar, gov if gov != "مصر" else "",
-                          section, ar_date(dt), with_title=False)
+        covers.frame_poster(ROOT / img_rel.lstrip("/"), a.image, 1200, 675)
         og_rel = f"/assets/og/{slug}.jpg"
-        covers.make_card(ROOT / og_rel.lstrip("/"), a.image, title_ar,
-                         gov if gov != "مصر" else "", section, ar_date(dt))
+        covers.frame_poster(ROOT / og_rel.lstrip("/"), a.image, 1200, 630)
     else:
         img_rel = f"/assets/covers/{slug}.jpg"
         covers.make_cover(ROOT / img_rel.lstrip("/"), title_ar, gov if gov != "مصر" else "",
