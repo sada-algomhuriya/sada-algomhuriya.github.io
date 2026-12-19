@@ -47,7 +47,15 @@ a.biglink{display:block;margin-top:12px;color:var(--gold2);font-size:22px;font-w
 
   <div id="loginBox" class="card hidden">
     <div class="field"><label for="u">اسم المستخدم</label><input id="u" autocomplete="username" value="sada-algomhuriya"></div>
-    <div class="field"><label for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password"></div>
+    <div class="field">
+      <label for="p">كلمة المرور</label>
+      <input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go">
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button type="button" id="pasteBtn" class="ghost" style="flex:1;margin-top:0">لصق من الحافظة</button>
+        <button type="button" id="showBtn" class="ghost" style="flex:1;margin-top:0">إظهار الكلمة</button>
+      </div>
+      <div class="hint">انسخ كلمة المرور من الرابط، وبعدين اضغط «لصق من الحافظة». مش لازم تكتبها بإيدك.</div>
+    </div>
     <button id="loginBtn">دخول</button>
     <div class="hint">تُدخل مرة واحدة فقط على هذا الجهاز، ويبقى الدخول محفوظًا بعدها.</div>
     <div id="loginStatus" style="margin-top:14px"></div>
@@ -158,16 +166,21 @@ async function loadFile(tok){
   return { sha: j.sha, posts: JSON.parse(b64dec(j.content)) };
 }
 
+function normSecret(v){
+  return (v || "").replace(/[\s\u200b\u200c\u200d\u200e\u200f\ufeff]/g, "");
+}
+
 async function doLogin(){
-  const tok = $("p").value.trim();
+  const tok = normSecret($("p").value);
   if (!tok) return;
   $("loginStatus").textContent = "جارٍ التحقق…";
   try {
     await loadFile(tok);
     localStorage.setItem(LS, tok);
     showForm();
+    $("p").value = "";
   } catch (e) {
-    $("loginStatus").innerHTML = '<span class="err">لم ينجح الدخول. تأكد من كلمة المرور.</span>';
+    $("loginStatus").innerHTML = '<span class="err">لم ينجح الدخول. لو الكلمة منسوخة، اضغط «لصق من الحافظة» بدل الكتابة، وتأكد إنك لصقت كلمة المرور (تبدأ بحروف ghp_) مش اسم المستخدم.</span>';
   }
 }
 
@@ -234,6 +247,21 @@ function init(){
     $("prev").classList.remove("hidden");
   };
   $("loginBtn").onclick = doLogin;
+  $("p").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+  $("pasteBtn").onclick = async () => {
+    try {
+      const txt = await navigator.clipboard.readText();
+      $("p").value = normSecret(txt);
+      $("loginStatus").textContent = "تم اللصق. اضغط «دخول».";
+    } catch (e) {
+      $("loginStatus").innerHTML = '<span class="err">المتصفح منع اللصق التلقائي. اضغط مطولًا على خانة كلمة المرور واختار «لصق».</span>';
+    }
+  };
+  $("showBtn").onclick = () => {
+    const f = $("p");
+    f.type = f.type === "password" ? "text" : "password";
+    $("showBtn").textContent = f.type === "password" ? "إظهار الكلمة" : "إخفاء الكلمة";
+  };
   $("pubBtn").onclick = publish;
   $("outBtn").onclick = () => { localStorage.removeItem(LS); formBox.classList.add("hidden"); loginBox.classList.remove("hidden"); };
   const saved = localStorage.getItem(LS);
