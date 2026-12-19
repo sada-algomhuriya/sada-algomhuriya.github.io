@@ -1,0 +1,26 @@
+name: build-site
+on:
+  push:
+    branches: [main]
+    paths:
+      - '_src/content/posts.json'
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --quiet pillow
+      - run: python3 _src/autobuild.py
+      - name: commit built site
+        run: |
+          git config user.name "sada"
+          git config user.email "nabdeljomhoria@gmail.com"
+          git add -A
+          git diff --staged --quiet || git commit -m "auto build"
+          git push
