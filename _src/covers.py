@@ -53,6 +53,12 @@ def _wrap(draw, text, font, max_w):
         lines.append(cur)
     return lines
 
+def _right(d, x_right, y, text, font, fill):
+    t = _shape(text)
+    tw = d.textlength(t, font=font)
+    d.text((x_right - tw, y), t, font=font, fill=fill)
+    return tw
+
 def make_cover(out_path, title, gov="", section="", date_str="", w=1200, h=675, with_title=False):
     img = Image.new("RGB", (w, h), INK)
     d = ImageDraw.Draw(img)
@@ -65,20 +71,19 @@ def make_cover(out_path, title, gov="", section="", date_str="", w=1200, h=675, 
     for x in range(-h, w, 52):
         d.line([(x, h), (x + h, 0)], fill=(255, 255, 255), width=1)
     d.rectangle([w-14, 0, w, h], fill=RED)
-    d.text((w-60, 40), _shape("صدى الجمهورية"), font=_font("Bold", 36), fill=GOLD, anchor="ra")
+    _right(d, w-60, 38, "صدى الجمهورية", _font("Bold", 36), GOLD)
     if date_str:
-        d.text((60, 48), _shape(date_str), font=_font("Regular", 22), fill=MUTED, anchor="la")
-    y = 120
+        d.text((60, 48), _shape(date_str), font=_font("Regular", 22), fill=MUTED)
+    y = 116
     if section:
         fc = _font("SemiBold", 23)
-        label = _shape(section)
-        tw = d.textlength(label, font=fc)
+        tw = d.textlength(_shape(section), font=fc)
         d.rounded_rectangle([w-60-tw-34, y, w-60, y+44], radius=2, fill=RED)
-        d.text((w-60-tw-17, y+7), label, font=fc, fill=WHITE, anchor="la")
+        d.text((w-60-tw-17, y+7), _shape(section), font=fc, fill=WHITE)
         y += 70
     max_w = w - 120 - 14
     if with_title:
-        size = 64
+        size = 62
         while size > 32:
             ft = _font("Bold", size)
             if len(_wrap(d, title, ft, max_w)) <= 4:
@@ -90,21 +95,21 @@ def make_cover(out_path, title, gov="", section="", date_str="", w=1200, h=675, 
         total = line_h * len(lines)
         start_y = y + max(0, (h - y - 110 - total) // 2)
         for i, line in enumerate(lines):
-            d.text((w-60, start_y + i*line_h), _shape(line), font=ft, fill=WHITE, anchor="ra")
+            _right(d, w-60, start_y + i*line_h, line, ft, WHITE)
     else:
         big = gov or "مصر"
-        size = 104
-        while size > 48:
+        size = 92
+        while size > 40:
             fb = _font("Bold", size)
             if d.textlength(_shape(big), font=fb) <= max_w:
                 break
             size -= 6
-        d.text((w-60, h//2 - 46), _shape(big), font=_font("Bold", size), fill=WHITE, anchor="ra")
-        d.rectangle([w-60-120, h//2 + 40, w-60, h//2 + 46], fill=RED)
-        d.text((w-60, h//2 + 66), _shape("أخبار المحافظات"), font=_font("SemiBold", 26), fill=MUTED, anchor="ra")
-    bottom = " · ".join([x for x in [gov, "صدى الجمهورية"] if x])
-    d.text((w-60, h-54), _shape(bottom), font=_font("SemiBold", 23), fill=MUTED, anchor="ra")
-    d.rectangle([w-60-84, h-60, w-60, h-56], fill=RED)
+        fb = _font("Bold", size)
+        _right(d, w-60, h//2 - 135, big, fb, WHITE)
+        d.rectangle([w-60-120, h//2 + 30, w-60, h//2 + 36], fill=RED)
+        _right(d, w-60, h//2 + 50, "أخبار المحافظات", _font("SemiBold", 26), MUTED)
+    _right(d, w-60, h-58, " · ".join([x for x in [gov, "صدى الجمهورية"] if x]), _font("SemiBold", 22), MUTED)
+    d.rectangle([w-60-84, h-86, w-60, h-82], fill=RED)
     img.save(out_path, "JPEG", quality=86, optimize=True, progressive=True)
     return out_path
 
@@ -113,8 +118,14 @@ def make_logo(out_path, size=512):
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, size, 12], fill=RED)
     d.rectangle([0, size-12, size, size], fill=RED)
-    d.text((size//2, size//2 - int(size*0.10)), _shape("صدى"), font=_font("Bold", int(size*0.42)), fill=WHITE, anchor="mm")
-    d.text((size//2, size//2 + int(size*0.22)), _shape("الجمهورية"), font=_font("Bold", int(size*0.26)), fill=GOLD, anchor="mm")
+    f1 = _font("Bold", int(size*0.40))
+    t1 = _shape("صدى")
+    w1 = d.textlength(t1, font=f1)
+    d.text(((size-w1)/2, size*0.16), t1, font=f1, fill=WHITE)
+    f2 = _font("Bold", int(size*0.24))
+    t2 = _shape("الجمهورية")
+    w2 = d.textlength(t2, font=f2)
+    d.text(((size-w2)/2, size*0.62), t2, font=f2, fill=GOLD)
     img.save(out_path, "PNG")
     return out_path
 
