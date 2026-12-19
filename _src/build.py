@@ -672,7 +672,8 @@ def build_gov_index(posts):
     page("/governorates/", f"أخبار المحافظات — {D.SITE_NAME}",
          "أخبار جميع محافظات مصر مرتبة حسب المحافظة على صدى الجمهورية.", body, active="/governorates/")
 
-SLOT_LABELS = {"morning": "بوليتين الصبح", "noon": "بوليتين الظهر", "evening": "بوليتين المساء"}
+SLOT_LABELS = {"morning": "بوليتين الصبح", "noon": "بوليتين الظهر",
+               "evening": "بوليتين المساء", "night": "بوليتين الليل"}
 
 
 def slot_of(dt):
@@ -681,7 +682,9 @@ def slot_of(dt):
         return "morning"
     if h < 16:
         return "noon"
-    return "evening"
+    if h < 20:
+        return "evening"
+    return "night"
 
 
 def load_bulletins():
@@ -752,7 +755,7 @@ def build_studio(posts):
         hl = '<li><span class="empty">لا توجد عناوين منشورة اليوم بعد.</span></li>'
 
     arch = ""
-    for b in bds:
+    for b in bds[:24]:
         dt = bulletin_at(b, tz)
         dur = f'<span class="dur">{esc(b["duration"])}</span>' if b.get("duration") else ""
         arch += (f'<li><a href="/studio/?d={esc(b["date"])}&amp;t={esc(dt.strftime("%H%M"))}">'
@@ -760,7 +763,8 @@ def build_studio(posts):
     if not arch:
         arch = '<li><span class="empty">لم يُسجَّل بوليتين بعد. أول بوليتين يظهر هنا بعد نشره.</span></li>'
 
-    nxt = {"morning": "٧:٠٠ صباحًا", "noon": "١:٠٠ ظهرًا", "evening": "٦:٠٠ مساءً"}[slot_of(now)]
+    nxt = {"morning": "٧:٠٠ صباحًا", "noon": "١:٠٠ ظهرًا",
+           "evening": "٦:٠٠ مساءً", "night": "١٠:٠٠ مساءً"}[slot_of(now)]
     if cur is not None and cur.get("date") == today_iso:
         dt = bulletin_at(cur, tz)
         state = f"بوليتين اليوم جاهز — آخر تحديث {ar_time(dt)}. اضغط للتشغيل."
@@ -778,7 +782,7 @@ def build_studio(posts):
         btn_text = "▶ تشغيل أحدث بوليتين"
         cur_label = bulletin_title(cur, tz)
     else:
-        state = "البوليتين بيتسجل مع كل دفعة أخبار — ٧:٠٠ صباحًا و١:٠٠ ظهرًا و٦:٠٠ مساءً بتوقيت القاهرة، ويظهر هنا فور جاهزيته."
+        state = "البوليتين بيتسجل مع كل دفعة أخبار — ٧:٠٠ صباحًا، ١:٠٠ ظهرًا، ٦:٠٠ مساءً، ١٠:٠٠ مساءً بتوقيت القاهرة، ويظهر هنا فور جاهزيته."
         src = ""
         disabled = "disabled"
         btn_class = "pending"

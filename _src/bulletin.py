@@ -30,7 +30,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", required=True, help="path to the MP3 in the workspace box")
     ap.add_argument("--date", default=None, help="YYYY-MM-DD, default: today in Cairo")
-    ap.add_argument("--slot", default="auto", choices=["auto", "morning", "noon", "evening"],
+    ap.add_argument("--slot", default="auto", choices=["auto", "morning", "noon", "evening", "night"],
                     help="which bulletin of the day; auto picks from the clock")
     ap.add_argument("--label", default=None, help="Arabic label, default: Arabic date")
     ap.add_argument("--duration", default=None, help="display duration, e.g. 3:20")
@@ -49,8 +49,8 @@ def main():
     day = a.date or now.date().isoformat()
     slot = a.slot
     if slot == "auto":
-        h = now.hour
-        slot = "morning" if h < 11 else ("noon" if h < 16 else "evening")
+        from build import slot_of
+        slot = slot_of(now)
     DEST.mkdir(parents=True, exist_ok=True)
     name = f"{day}-{now.strftime('%H%M')}{src.suffix.lower()}"
     shutil.copyfile(src, DEST / name)

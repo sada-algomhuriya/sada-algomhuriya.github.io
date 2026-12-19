@@ -20,7 +20,8 @@ sys.path.insert(0, str(ROOT / "_src"))
 import data as D  # noqa: E402
 from build import load_posts, parse_dt, ar_date, slot_of  # noqa: E402
 
-SLOT_AR = {"morning": "بوليتين الصبح", "noon": "بوليتين الظهر", "evening": "بوليتين المساء"}
+SLOT_AR = {"morning": "بوليتين الصبح", "noon": "بوليتين الظهر",
+           "evening": "بوليتين المساء", "night": "بوليتين الليل"}
 
 
 def script_text(posts, now, max_words=155):
