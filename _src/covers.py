@@ -6,12 +6,13 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 FONT_VF = HERE / "fonts" / "Cairo-VF.ttf"
 
-INK = (13, 27, 42)
-INK2 = (24, 46, 69)
-RED = (165, 18, 26)
-GOLD = (200, 168, 92)
+INK = (8, 8, 9)
+INK2 = (20, 20, 22)
+RED = (201, 162, 39)
+GOLD = (214, 178, 62)
 WHITE = (255, 255, 255)
-MUTED = (176, 191, 208)
+MUTED = (170, 170, 178)
+DARK = (10, 10, 11)
 
 try:
     from PIL import features
@@ -79,7 +80,7 @@ def make_cover(out_path, title, gov="", section="", date_str="", w=1200, h=675, 
         fc = _font("SemiBold", 23)
         tw = d.textlength(_shape(section), font=fc)
         d.rounded_rectangle([w-60-tw-34, y, w-60, y+44], radius=2, fill=RED)
-        d.text((w-60-tw-17, y+7), _shape(section), font=fc, fill=WHITE)
+        d.text((w-60-tw-17, y+7), _shape(section), font=fc, fill=DARK)
         y += 70
     max_w = w - 120 - 14
     if with_title:
@@ -116,8 +117,8 @@ def make_cover(out_path, title, gov="", section="", date_str="", w=1200, h=675, 
 def make_logo(out_path, size=512):
     img = Image.new("RGB", (size, size), INK)
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, size, 12], fill=RED)
-    d.rectangle([0, size-12, size, size], fill=RED)
+    d.rectangle([0, 0, size, 10], fill=GOLD)
+    d.rectangle([0, size-10, size, size], fill=GOLD)
     f1 = _font("Bold", int(size*0.40))
     t1 = _shape("صدى")
     w1 = d.textlength(t1, font=f1)
