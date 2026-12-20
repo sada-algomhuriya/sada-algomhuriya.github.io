@@ -656,8 +656,6 @@ def editorial_for(posts, when):
         if sec and sec not in secs:
             secs.append(sec)
     first = f"يبدأ «صدى الجمهورية» عدده الإلكتروني لهذا اليوم بخبر «{ad(lead['title'])}»، وهو الخبر الرئيسي في العدد."
-    if lead.get("dek"):
-        first += f" {ad(lead['dek'])}."
     if govs:
         second = (f"ويضم العدد {ar_n(len(posts))} أخبار من محافظات: " + "، ".join(govs) + "، "
                   "كل خبر منشور على الموقع بمصدره وتاريخه، ونص نشرة الصبح كاملة في صفحة النشرة.")
