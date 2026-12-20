@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""العدد الإلكتروني لمجلة صدى الجمهورية: صفحة ويب + PDF بمقاس A4.
+"""العدد الإلكتروني لمجلة صدى الجمهورية: صحيفة بيضاء + PDF بمقاس A4.
 
   python3 _src/issue.py                       # عدد النهاردة
-  python3 _src/issue.py --date 2026-12-20 --issue-no 1
+  python3 _src/issue.py --date 2026-12-20
 """
 import argparse, datetime, json, sys
 from pathlib import Path
@@ -19,15 +19,16 @@ FONT = HERE / "fonts" / "Cairo-VF.ttf"
 LOGO = ROOT / "assets" / "logo-mark.png"
 
 W, H = 1654, 2339
-M = 118
-TOP, BOTTOM = 150, H - 170
+M = 110
+BOTTOM = H - 210
 
-BG = (10, 10, 11)
-GOLD = (201, 162, 39)
-GOLD2 = (232, 199, 106)
-WHITE = (240, 240, 242)
-MUTED = (158, 158, 166)
-LINE = (52, 52, 58)
+PAPER = (253, 252, 249)
+RED = (170, 22, 28)
+RED_D = (134, 16, 21)
+BLUE = (23, 62, 116)
+INK = (26, 26, 28)
+GRAY = (108, 108, 114)
+LINE = (208, 214, 222)
 
 MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو",
           "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
@@ -96,158 +97,207 @@ def para(d, x_right, y, max_w, text, f, fill, leading):
 
 
 def new_page():
-    img = Image.new("RGB", (W, H), BG)
+    return Image.new("RGB", (W, H), PAPER)
+
+
+def masthead(img, d, when, issue_no, tall=False):
+    band = 230 if tall else 186
+    d.rectangle([0, 0, W, band], fill=RED)
+    d.rectangle([0, band - 10, W, band], fill=RED_D)
+    lg = mark(112 if not tall else 140)
+    px0 = W - M - lg.width
+    py0 = (band - 10 - lg.height) // 2
+    img.paste(lg, (px0, py0), lg)
     d = ImageDraw.Draw(img)
-    for yy in range(H):
-        t = yy / H
-        d.line([(0, yy), (W, yy)], fill=(int(BG[0] + 6 * t), int(BG[1] + 6 * t), int(BG[2] + 8 * t)))
-    return img
+    x_text = px0 - 90
+    rtl(d, (x_text, 46 if not tall else 62), "العدد الإلكتروني", font(40 if not tall else 48, "Bold"), (255, 255, 255))
+    rtl(d, (x_text, 108 if not tall else 130), "أخبار مصر والمحافظات", font(26 if not tall else 30), (255, 226, 226))
+    rtl(d, (M, 44 if not tall else 52), ar_date(when), font(28 if not tall else 32), (255, 255, 255), anchor="la")
+    rtl(d, (M, 96 if not tall else 108), f"العدد رقم {ar_n(issue_no)}", font(26 if not tall else 30), (255, 226, 226), anchor="la")
+    return band
 
 
-def page_frame(img, d, label, num):
-    d.rectangle([M - 40, 70, W - M + 40, H - 70], outline=(38, 38, 44), width=2)
-    lg = mark(64)
-    img.paste(lg, (W - M - lg.width, 92), lg)
-    rtl(d, (M, 112), ad(label), font(28, "SemiBold"), GOLD2, anchor="la")
-    d.line([(M, 178), (W - M, 178)], fill=GOLD, width=2)
-    d.line([(M, 196), (W - M, 196)], fill=(70, 58, 22), width=1)
-    d.line([(M, H - 150), (W - M, H - 150)], fill=(60, 60, 66), width=1)
-    rtl(d, (W - M, H - 122), "صدى الجمهورية — الخبر من مصدره", font(26), MUTED)
-    rtl(d, (M, H - 122), f"صفحة {ar_n(num)}", font(26, "SemiBold"), GOLD2)
+def page_frame(img, d, when, issue_no, num):
+    band = masthead(img, d, when, issue_no)
+    d.line([(M, H - 150), (W - M, H - 150)], fill=RED, width=2)
+    rtl(d, (W - M, H - 118), "صدى الجمهورية — الخبر من مصدره", font(24), BLUE)
+    rtl(d, (M, H - 118), f"صفحة {ar_n(num)}", font(24, "SemiBold"), RED, anchor="la")
+    return band
 
 
 def cover(posts, when, issue_no, top):
     img = new_page()
     d = ImageDraw.Draw(img)
-    d.rectangle([56, 56, W - 56, H - 56], outline=GOLD, width=4)
-    d.rectangle([76, 76, W - 76, H - 76], outline=(92, 74, 26), width=1)
-    lg = mark(330)
-    img.paste(lg, ((W - lg.width) // 2, 210), lg)
-    d = ImageDraw.Draw(img)
-    rtl(d, (W // 2, 600), "صدى الجمهورية", font(112, "Bold"), GOLD2, anchor="ma")
-    rtl(d, (W // 2, 760), "العدد الإلكتروني", font(52, "SemiBold"), WHITE, anchor="ma")
-    d.line([(W // 2 - 240, 850), (W // 2 + 240, 850)], fill=GOLD, width=3)
-    rtl(d, (W // 2, 880), ar_date(when), font(44), GOLD2, anchor="ma")
-    rtl(d, (W // 2, 950), f"العدد رقم {ar_n(issue_no)}", font(38), MUTED, anchor="ma")
-    y = 1090
-    rtl(d, (W - M - 60, y), "في هذا العدد", font(46, "Bold"), GOLD)
-    y += 96
-    for i, p in enumerate(top[:3], 1):
-        f = font(46, "SemiBold")
-        lines = wrap(d, ad(p["title"]), f, W - 2 * M - 200)
-        d.rectangle([W - M - 122, y - 6, W - M - 60, y + 56], fill=GOLD)
-        rtl(d, (W - M - 91, y + 4), ar_n(i), font(40, "Bold"), (12, 12, 14), anchor="ma")
-        for ln in lines[:2]:
-            rtl(d, (W - M - 150, y), ln, f, WHITE)
-            y += 66
-        y += 26
-    y = max(y + 40, 1470)
-    d.line([(M, y), (W - M, y)], fill=(70, 58, 22), width=1)
-    y += 46
-    rtl(d, (W - M, y), "ملف العدد", font(40, "Bold"), GOLD)
-    y += 74
+    band = masthead(img, d, when, issue_no, tall=True)
+    y = band + 46
+    # مانشيت العدد
     lead = top[0]
-    if lead.get("dek"):
-        y = para(d, W - M, y, W - 2 * M, ad(lead["dek"]), font(34), WHITE, 56) + 24
+    ft = font(54, "Bold")
+    lead_lines = wrap(d, ad(lead["title"]), ft, W - 2 * M - 70)
+    dek_lines = wrap(d, ad(lead.get("dek") or ""), font(31), W - 2 * M - 70) if lead.get("dek") else []
+    lead_h = 60 + len(lead_lines) * 70 + 18 + len(dek_lines[:2]) * 48 + 40
+    d.rectangle([M, y, W - M, y + lead_h], fill=(255, 255, 255), outline=BLUE, width=4)
+    yy = y + 34
+    rtl(d, (W - M - 34, yy), "مانشيت العدد", font(26, "Bold"), BLUE)
+    yy += 50
+    for ln in lead_lines:
+        rtl(d, (W - M - 34, yy), ln, ft, RED)
+        yy += 70
+    yy += 18
+    for ln in dek_lines[:2]:
+        rtl(d, (W - M - 34, yy), ln, font(31), INK)
+        yy += 48
+    y += lead_h + 44
+    d.line([(M, y), (W - M, y)], fill=RED, width=3)
+    y += 20
+    rtl(d, (W - M, y), "في هذا العدد", font(44, "Bold"), BLUE)
+    y += 74
+    for i, p in enumerate(top[1:5] or top[:1], 1):
+        f = font(38, "Bold")
+        lines = wrap(d, ad(p["title"]), f, W - 2 * M - 170)
+        dl = wrap(d, ad(p.get("dek") or ""), font(28), W - 2 * M - 170)[:1] if p.get("dek") else []
+        box_h = 40 + len(lines[:2]) * 52 + len(dl) * 42 + 30
+        d.rectangle([M, y, W - M, y + box_h], outline=BLUE, width=3)
+        d.rectangle([W - M - 62, y, W - M, y + 52], fill=RED)
+        rtl(d, (W - M - 31, y + 6), ar_n(i), font(32, "Bold"), (255, 255, 255), anchor="ma")
+        yy = y + 22
+        for ln in lines[:2]:
+            rtl(d, (W - M - 90, yy), ln, f, RED)
+            yy += 52
+        for ln in dl:
+            rtl(d, (W - M - 90, yy + 6), ln, font(28), BLUE)
+        y += box_h + 22
     y += 10
-    d.rectangle([M, y, W - M, y + 150], outline=(92, 74, 26), width=2)
-    rtl(d, (W // 2, y + 34), "نشرة الصبح بالصوت — كل يوم مع دفعة الأخبار", font(32, "SemiBold"), GOLD2, anchor="ma")
-    rtl(d, (W // 2, y + 92), "sada-algomhuriya.github.io/studio", font(28), WHITE, anchor="ma")
-    d.rectangle([76, H - 300, W - 76, H - 196], fill=GOLD)
-    rtl(d, (W // 2, H - 268), "sada-algomhuriya.github.io", font(46, "Bold"), (12, 12, 14), anchor="ma")
-    rtl(d, (W // 2, H - 150), "أخبار مصر والمحافظات — كل خبر بمصدره", font(30), MUTED, anchor="ma")
+    d.line([(M, y), (W - M, y)], fill=LINE, width=2)
+    y += 34
+    rtl(d, (W - M, y), "ملف العدد", font(38, "Bold"), BLUE)
+    y += 60
+    d.rectangle([M, y, W - M, y + 130], outline=BLUE, width=3)
+    rtl(d, (W // 2, y + 26), "نشرة الصبح بالصوت — كل يوم مع دفعة الأخبار", font(30, "SemiBold"), BLUE, anchor="ma")
+    rtl(d, (W // 2, y + 78), "sada-algomhuriya.github.io/studio", font(26), RED, anchor="ma")
+    y += 176
+    # أقسام العدد
+    d.line([(M, y), (W - M, y)], fill=LINE, width=2)
+    y += 30
+    rtl(d, (W - M, y), "أقسام هذا العدد", font(34, "Bold"), BLUE)
+    y += 66
+    x = W - M
+    f_sec = font(26, "SemiBold")
+    for sec in list(dict.fromkeys([p.get("section") for p in posts if p.get("section")])):
+        wpx = tw(d, ad(sec), f_sec) + 44
+        if x - wpx < M:
+            x = W - M
+            y += 66
+        d.rectangle([x - wpx, y, x, y + 48], outline=BLUE, width=2)
+        rtl(d, (x - 22, y + 8), ad(sec), f_sec, BLUE)
+        x -= wpx + 14
+    d.rectangle([0, H - 190, W, H - 90], fill=RED)
+    rtl(d, (W // 2, H - 162), "sada-algomhuriya.github.io", font(42, "Bold"), (255, 255, 255), anchor="ma")
+    rtl(d, (W // 2, H - 60), "أخبار مصر والمحافظات — كل خبر بمصدره", font(28), GRAY, anchor="ma")
     return img
 
 
 def contents_page(by_sec, editorial, when, issue_no, n_posts=0, n_govs=0, n_src=0):
     img = new_page()
     d = ImageDraw.Draw(img)
-    page_frame(img, d, f"العدد الإلكتروني — {ar_date(when)}", 2)
-    y = 250
-    rtl(d, (W - M, y), "الفهرس", font(60, "Bold"), GOLD)
-    y += 110
+    page_frame(img, d, when, issue_no, 2)
+    y = 270
+    rtl(d, (W - M, y), "الفهرس", font(58, "Bold"), BLUE)
+    d.line([(W - M - 240, y + 100), (W - M, y + 100)], fill=RED, width=4)
+    y += 120
     n = 1
     for sec, items in by_sec.items():
-        rtl(d, (W - M, y), ad(sec), font(34, "SemiBold"), GOLD2)
-        y += 54
+        rtl(d, (W - M, y), ad(sec), font(34, "SemiBold"), BLUE)
+        y += 50
         for p in items:
-            rtl(d, (W - M - 40, y), f"{ar_n(n)}. {ad(p['title'])}", font(30), WHITE)
+            rtl(d, (W - M - 20, y), ar_n(n), font(28, "Bold"), RED)
+            rtl(d, (W - M - 70, y), ad(p["title"]), font(29), INK)
             y += 46
             n += 1
         y += 18
-    y += 40
-    d.line([(M, y), (W - M, y)], fill=GOLD, width=2)
-    y += 50
-    rtl(d, (W - M, y), "افتتاحية العدد", font(54, "Bold"), GOLD)
-    y += 96
-    for p in editorial:
-        y = para(d, W - M, y, W - 2 * M, p, font(34), WHITE, 60) + 34
     y += 30
-    d.line([(M, y), (W - M, y)], fill=(70, 58, 22), width=1)
+    d.line([(M, y), (W - M, y)], fill=LINE, width=2)
     y += 46
-    rtl(d, (W - M, y), "أرقام العدد", font(40, "Bold"), GOLD)
-    y += 80
+    rtl(d, (W - M, y), "افتتاحية العدد", font(52, "Bold"), BLUE)
+    y += 90
+    for p in editorial:
+        y = para(d, W - M, y, W - 2 * M, p, font(33), INK, 58) + 30
+    y += 26
+    rtl(d, (W - M, y), "أرقام العدد", font(38, "Bold"), BLUE)
+    y += 72
     stats = [("خبرًا في العدد", n_posts), ("محافظات", n_govs), ("مصادر موثقة", n_src), ("نشرة صوتية", 1)]
     x = W - M
     box_w = (W - 2 * M) // 4
     for label, val in stats:
         cx = x - box_w // 2
-        d.rectangle([x - box_w + 18, y, x - 18, y + 170], outline=(60, 60, 66), width=2)
-        rtl(d, (cx, y + 34), ar_n(val), font(58, "Bold"), GOLD2, anchor="ma")
-        rtl(d, (cx, y + 116), label, font(26), MUTED, anchor="ma")
+        d.rectangle([x - box_w + 16, y, x - 16, y + 150], outline=BLUE, width=3)
+        rtl(d, (cx, y + 26), ar_n(val), font(54, "Bold"), RED, anchor="ma")
+        rtl(d, (cx, y + 100), label, font(25), GRAY, anchor="ma")
         x -= box_w
-    y += 230
-    rtl(d, (W - M, y), "نص نشرة الصبح كاملة في صفحة الاستوديو، مع رابط الصوت والفيديو.", font(28), MUTED)
+    y += 200
+    rtl(d, (W - M, y), "نص نشرة الصبح كاملة في صفحة الاستوديو، مع رابط الصوت والفيديو.", font(27), GRAY)
+    yb = y + 60
+    d.rectangle([M, yb, W - M, yb + 186], outline=RED, width=3)
+    rtl(d, (W - M - 26, yb + 20), "الموقع", font(30, "Bold"), RED)
+    rtl(d, (W - M - 26, yb + 74), "sada-algomhuriya.github.io — الأخبار تُحدَّث أربع مرات يوميًا", font(27), INK)
+    rtl(d, (W // 2, yb + 128), "كل خبر بمصدره — وكل عدد يُحفظ في أرشيف الأعداد", font(24), BLUE, anchor="ma")
     return img
 
 
+PAD = 30
+
+
 def item_height(d, p, width):
-    h = 56
-    h += len(wrap(d, ad(p["title"]), font(46, "Bold"), width)) * 62 + 16
+    inner = width - 2 * PAD
+    h = 52
+    h += len(wrap(d, ad(p["title"]), font(44, "Bold"), inner)) * 58 + 14
     if p.get("dek"):
-        h += len(wrap(d, ad(p["dek"]), font(32), width)) * 50 + 12
+        h += len(wrap(d, ad(p["dek"]), font(30), inner)) * 46 + 10
     for b in (p.get("body") or [])[:2]:
-        h += len(wrap(d, ad(b), font(31), width)) * 50 + 14
+        h += len(wrap(d, ad(b), font(30), inner)) * 48 + 12
     if p.get("sources"):
-        h += 42
-    return h + 70
+        h += 38
+    return h + 2 * PAD + 26
 
 
 def draw_item(d, p, x_right, y, width):
+    h = item_height(d, p, width)
+    d.rectangle([x_right - width, y, x_right, y + h], outline=BLUE, width=3)
+    xr = x_right - PAD
+    inner = width - 2 * PAD
+    yy = y + PAD
     sec = p.get("section") or ""
     gov = p.get("governorate") or ""
     label = sec if gov in ("", "مصر") else f"{sec} — {gov}"
-    f = font(28, "SemiBold")
-    cw = tw(d, ad(label), f) + 46
-    d.rectangle([x_right - cw, y, x_right, y + 48], fill=GOLD)
-    rtl(d, (x_right - 23, y + 8), ad(label), f, (12, 12, 14))
-    y += 76
-    ft = font(46, "Bold")
-    for ln in wrap(d, ad(p["title"]), ft, width):
-        rtl(d, (x_right, y), ln, ft, WHITE)
-        y += 62
-    y += 16
+    f = font(26, "SemiBold")
+    cw = tw(d, ad(label), f) + 40
+    d.rectangle([xr - cw, yy, xr, yy + 44], fill=RED)
+    rtl(d, (xr - 20, yy + 6), ad(label), f, (255, 255, 255))
+    yy += 60
+    ft = font(44, "Bold")
+    for ln in wrap(d, ad(p["title"]), ft, inner):
+        rtl(d, (xr, yy), ln, ft, RED)
+        yy += 58
+    yy += 14
     if p.get("dek"):
-        fd = font(32)
-        for ln in wrap(d, ad(p["dek"]), fd, width):
-            rtl(d, (x_right, y), ln, fd, GOLD2)
-            y += 50
-        y += 12
-    fb = font(31)
+        fd = font(30)
+        for ln in wrap(d, ad(p["dek"]), fd, inner):
+            rtl(d, (xr, yy), ln, fd, BLUE)
+            yy += 46
+        yy += 10
+    fb = font(30)
     for b in (p.get("body") or [])[:2]:
-        for ln in wrap(d, ad(b), fb, width):
-            rtl(d, (x_right, y), ln, fb, WHITE)
-            y += 50
-        y += 14
+        for ln in wrap(d, ad(b), fb, inner):
+            rtl(d, (xr, yy), ln, fb, INK)
+            yy += 48
+        yy += 12
     if p.get("sources"):
         s = p["sources"][0]
-        rtl(d, (x_right, y), f"المصدر: {s.get('title') or s.get('url')}", font(26), MUTED)
-        y += 40
-    d.line([(M, y + 20), (W - M, y + 20)], fill=LINE, width=1)
-    return y + 64
+        rtl(d, (xr, yy), ad(f"المصدر: {s.get('title') or s.get('url')}"), font(24), GRAY)
+    return y + h + 30
 
 
-def section_pages(posts, when, start_num):
+def section_pages(posts, when, start_num, issue_no=1):
     pages, num = [], start_num
     by_sec = {}
     for p in posts:
@@ -258,71 +308,99 @@ def section_pages(posts, when, start_num):
             if cur is None:
                 cur = new_page()
                 d = ImageDraw.Draw(cur)
-                page_frame(cur, d, f"العدد الإلكتروني — {ar_date(when)}", num)
-                y = 250
-                rtl(d, (W - M, y), ad(sec), font(52, "Bold"), GOLD)
-                d.line([(W - M - 260, y + 78), (W - M, y + 78)], fill=GOLD, width=4)
-                y += 140
+                page_frame(cur, d, when, issue_no, num)
+                y = 270
+                rtl(d, (W - M, y), ad(sec), font(50, "Bold"), BLUE)
+                d.line([(W - M - 300, y + 88), (W - M, y + 88)], fill=RED, width=4)
+                y += 130
             if y + item_height(d, p, W - 2 * M) > BOTTOM:
                 pages.append(cur)
                 num += 1
                 cur = new_page()
                 d = ImageDraw.Draw(cur)
-                page_frame(cur, d, f"العدد الإلكتروني — {ar_date(when)}", num)
-                y = 250
-                rtl(d, (W - M, y), sec, font(44, "Bold"), GOLD)
-                y += 120
+                page_frame(cur, d, when, issue_no, num)
+                y = 270
+                rtl(d, (W - M, y), ad(sec), font(42, "Bold"), BLUE)
+                d.line([(W - M - 240, y + 74), (W - M, y + 74)], fill=RED, width=4)
+                y += 110
             y = draw_item(d, p, W - M, y, W - 2 * M)
     if cur is not None:
+        if BOTTOM - y > 430:
+            yb = y + 40
+            d.rectangle([M, yb, W - M, yb + 330], outline=RED, width=3)
+            rtl(d, (W - M - 26, yb + 24), "العدد كامل على الموقع", font(34, "Bold"), RED)
+            yy = yb + 96
+            for line in ["كل خبر بمصدره وتاريخه، وبصورته، على الموقع.",
+                         "الأخبار تُحدَّث أربع مرات يوميًا، والعدد يضم كل ما نُشر اليوم.",
+                         "sada-algomhuriya.github.io"]:
+                rtl(d, (W - M - 26, yy), line, font(28), INK)
+                yy += 56
+            d.line([(M + 26, yb + 262), (W - M - 26, yb + 262)], fill=LINE, width=2)
+            rtl(d, (W // 2, yb + 286), "استوديو صدى الجمهورية — النشرة بالصوت والفيديو في صفحة ٥", font(24), BLUE, anchor="ma")
         pages.append(cur)
         num += 1
     return pages, num
 
 
-def studio_page(script, when, num, label):
+def studio_page(script, when, num, label, issue_no=1):
     img = new_page()
     d = ImageDraw.Draw(img)
-    page_frame(img, d, f"العدد الإلكتروني — {ar_date(when)}", num)
-    y = 250
-    rtl(d, (W - M, y), "استوديو صدى الجمهورية", font(56, "Bold"), GOLD)
-    y += 90
-    rtl(d, (W - M, y), label, font(38, "SemiBold"), GOLD2)
+    page_frame(img, d, when, issue_no, num)
+    y = 270
+    rtl(d, (W - M, y), "استوديو صدى الجمهورية", font(54, "Bold"), BLUE)
+    d.line([(W - M - 320, y + 88), (W - M, y + 88)], fill=RED, width=4)
+    y += 120
+    rtl(d, (W - M, y), label, font(36, "SemiBold"), RED)
     y += 80
-    d.line([(M, y), (W - M, y)], fill=LINE, width=1)
-    y += 50
     if script:
-        rtl(d, (W - M, y), "نص النشرة", font(36, "Bold"), WHITE)
-        y += 70
+        rtl(d, (W - M, y), "نص النشرة", font(34, "Bold"), BLUE)
+        y += 66
         for line in [l for l in script.splitlines() if l.strip()]:
-            y = para(d, W - M, y, W - 2 * M, ad(line.strip()), font(31), WHITE, 52) + 18
+            y = para(d, W - M, y, W - 2 * M, ad(line.strip()), font(30), INK, 50) + 16
+    y += 30
+    d.rectangle([M, y, W - M, y + 190], outline=BLUE, width=3)
+    rtl(d, (W // 2, y + 36), "اسمع النشرة وشوف الفيديو", font(36, "Bold"), RED, anchor="ma")
+    rtl(d, (W // 2, y + 100), "sada-algomhuriya.github.io/studio", font(30), BLUE, anchor="ma")
+    y += 240
+    d.line([(M, y), (W - M, y)], fill=LINE, width=2)
     y += 40
-    d.rectangle([M, y, W - M, y + 210], outline=GOLD, width=3)
-    rtl(d, (W // 2, y + 44), "اسمع النشرة وشوف الفيديو", font(38, "Bold"), GOLD2, anchor="ma")
-    rtl(d, (W // 2, y + 116), "sada-algomhuriya.github.io/studio", font(34), WHITE, anchor="ma")
-    y += 250
-    d.line([(M, y), (W - M, y)], fill=(70, 58, 22), width=1)
-    y += 44
-    rtl(d, (W - M, y), "العدد القادم", font(38, "Bold"), GOLD)
-    y += 70
-    rtl(d, (W - M, y), "نشرة الظهر — ١:٠٠ ظهرًا بتوقيت القاهرة، مع دفعة أخبار جديدة على الموقع.", font(30), WHITE)
-    y += 60
-    rtl(d, (W - M, y), "الاستوديو بيضم أرشيف كل النشرات: الصبح والظهر والمساء والليل.", font(30), MUTED)
+    rtl(d, (W - M, y), "العدد القادم", font(36, "Bold"), BLUE)
+    y += 64
+    rtl(d, (W - M, y), "نشرة الظهر — ١:٠٠ ظهرًا بتوقيت القاهرة، مع دفعة أخبار جديدة على الموقع.", font(29), INK)
+    y += 54
+    rtl(d, (W - M, y), "الاستوديو بيضم أرشيف كل النشرات: الصبح والظهر والمساء والليل.", font(29), GRAY)
+    y += 80
+    d.rectangle([M, y, W - M, y + 316], outline=BLUE, width=3)
+    rtl(d, (W - M - 26, y + 20), "مواعيد النشرات", font(32, "Bold"), BLUE)
+    yy = y + 76
+    for label, t in [("نشرة الصبح", "٧:٠٠ صباحًا"), ("نشرة الظهر", "١:٠٠ ظهرًا"),
+                     ("نشرة المساء", "٦:٠٠ مساءً"), ("نشرة الليل", "١٠:٠٠ مساءً")]:
+        rtl(d, (W - M - 26, yy), label, font(28, "SemiBold"), INK)
+        rtl(d, (W // 2, yy), t, font(28, "Bold"), RED)
+        yy += 54
+    rtl(d, (W // 2, y + 340), "بتوقيت القاهرة — كل نشرة بنص مكتوب وصوت وفيديو", font(23), GRAY, anchor="ma")
     return img
 
 
-def back_page(when, num):
+def back_page(when, num, issue_no=1):
     img = new_page()
     d = ImageDraw.Draw(img)
-    page_frame(img, d, f"العدد الإلكتروني — {ar_date(when)}", num)
-    lg = mark(300)
-    img.paste(lg, ((W - lg.width) // 2, 700), lg)
+    page_frame(img, d, when, issue_no, num)
+    band_top = 560
+    d.rectangle([M, band_top, W - M, band_top + 300], fill=RED)
+    lg = mark(260)
+    img.paste(lg, ((W - lg.width) // 2, band_top + (300 - lg.height) // 2), lg)
     d = ImageDraw.Draw(img)
-    rtl(d, (W // 2, 1100), "الخبر من مصدره", font(72, "Bold"), GOLD2, anchor="ma")
-    d.line([(W // 2 - 200, 1210), (W // 2 + 200, 1210)], fill=GOLD, width=3)
-    rtl(d, (W // 2, 1270), "sada-algomhuriya.github.io", font(44), WHITE, anchor="ma")
-    rtl(d, (W // 2, 1360), "استوديو صدى الجمهورية — نشرة بالصوت كل دفعة أخبار", font(32), MUTED, anchor="ma")
-    d.rectangle([56, H - 220, W - 56, H - 120], fill=GOLD)
-    rtl(d, (W // 2, H - 196), "صدى الجمهورية — أخبار مصر والمحافظات", font(40, "Bold"), (12, 12, 14), anchor="ma")
+    y = band_top + 360
+    rtl(d, (W // 2, y), "الخبر من مصدره", font(66, "Bold"), RED, anchor="ma")
+    d.line([(W // 2 - 200, y + 110), (W // 2 + 200, y + 110)], fill=BLUE, width=4)
+    rtl(d, (W // 2, y + 160), "sada-algomhuriya.github.io", font(40), BLUE, anchor="ma")
+    rtl(d, (W // 2, y + 240), "استوديو صدى الجمهورية — نشرة بالصوت كل دفعة أخبار", font(28), GRAY, anchor="ma")
+    rtl(d, (W // 2, y + 320), "صدى الجمهورية — أخبار مصر والمحافظات", font(34, "Bold"), RED, anchor="ma")
+    d.line([(M, 1330), (W - M, 1330)], fill=LINE, width=2)
+    d.rectangle([M, 1374, W - M, 1512], outline=BLUE, width=3)
+    rtl(d, (W // 2, 1392), "العدد القادم: غدًا ٧ صباحًا — نشرة الصبح ودفعة أخبار جديدة", font(28, "SemiBold"), BLUE, anchor="ma")
+    rtl(d, (W // 2, 1454), "كل عدد بيتحفظ في أرشيف الأعداد على الموقع", font(24), GRAY, anchor="ma")
     return img
 
 
@@ -380,14 +458,15 @@ def main():
     for p in posts:
         by_sec.setdefault(p.get("section") or "أخبار", []).append(p)
 
-    pages = [cover(posts, when, issue_no, posts[:3]),
+    pages = [cover(posts, when, issue_no, posts[:5]),
              contents_page(by_sec, editorial_for(posts, when), when, issue_no, len(posts),
-                           len({p.get('governorate') for p in posts if p.get('governorate') not in (None, '', 'مصر')}),
-                           sum(1 for p in posts if p.get('sources')))]
-    sec_pages, nxt = section_pages(posts, when, 3)
+                           len({p.get("governorate") for p in posts
+                                if p.get("governorate") not in (None, "", "مصر")}),
+                           sum(1 for p in posts if p.get("sources")))]
+    sec_pages, nxt = section_pages(posts, when, 3, issue_no)
     pages += sec_pages
-    pages.append(studio_page(script, when, nxt, f"نشرة الصبح — {ar_date(when)}"))
-    pages.append(back_page(when, nxt + 1))
+    pages.append(studio_page(script, when, nxt, f"نشرة الصبح — {ar_date(when)}", issue_no))
+    pages.append(back_page(when, nxt + 1, issue_no))
 
     out_pdf = ROOT / "assets" / "issues" / f"{ds}.pdf"
     if not a.no_pdf:
