@@ -151,7 +151,7 @@ def cover(posts, when, issue_no, top):
         y = para(d, W - M, y, W - 2 * M, ad(lead["dek"]), font(34), WHITE, 56) + 24
     y += 10
     d.rectangle([M, y, W - M, y + 150], outline=(92, 74, 26), width=2)
-    rtl(d, (W // 2, y + 34), "نشرة الصبح بالصوت — ٦٢ ثانية", font(32, "SemiBold"), GOLD2, anchor="ma")
+    rtl(d, (W // 2, y + 34), "نشرة الصبح بالصوت — كل يوم مع دفعة الأخبار", font(32, "SemiBold"), GOLD2, anchor="ma")
     rtl(d, (W // 2, y + 92), "sada-algomhuriya.github.io/studio", font(28), WHITE, anchor="ma")
     d.rectangle([76, H - 300, W - 76, H - 196], fill=GOLD)
     rtl(d, (W // 2, H - 268), "sada-algomhuriya.github.io", font(46, "Bold"), (12, 12, 14), anchor="ma")
@@ -299,6 +299,14 @@ def studio_page(script, when, num, label):
     d.rectangle([M, y, W - M, y + 210], outline=GOLD, width=3)
     rtl(d, (W // 2, y + 44), "اسمع النشرة وشوف الفيديو", font(38, "Bold"), GOLD2, anchor="ma")
     rtl(d, (W // 2, y + 116), "sada-algomhuriya.github.io/studio", font(34), WHITE, anchor="ma")
+    y += 250
+    d.line([(M, y), (W - M, y)], fill=(70, 58, 22), width=1)
+    y += 44
+    rtl(d, (W - M, y), "العدد القادم", font(38, "Bold"), GOLD)
+    y += 70
+    rtl(d, (W - M, y), "نشرة الظهر — ١:٠٠ ظهرًا بتوقيت القاهرة، مع دفعة أخبار جديدة على الموقع.", font(30), WHITE)
+    y += 60
+    rtl(d, (W - M, y), "الاستوديو بيضم أرشيف كل النشرات: الصبح والظهر والمساء والليل.", font(30), MUTED)
     return img
 
 
