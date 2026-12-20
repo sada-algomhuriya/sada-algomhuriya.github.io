@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 import build  # noqa: E402
 
 
-def write_web(posts, by_sec, when, issue_no, script, ds, ar_n, ar_date, ad, editorial_for):
+def write_web(posts, by_sec, when, issue_no, script, ds, ar_n, ar_date, ad, editorial_for, pages=None):
     pdf = f"/assets/issues/{ds}.pdf"
     pv = f"/assets/issues/preview/{ds}-p1.png"
 
@@ -23,6 +23,16 @@ def write_web(posts, by_sec, when, issue_no, script, ds, ar_n, ar_date, ad, edit
 
     ed = "".join(f'<p style="margin:0 0 16px">{H.escape(x)}</p>' for x in editorial_for(posts, when))
 
+    gallery = ""
+    if pages:
+        gallery = ('<h2 style="margin:6px 0 10px;font-size:22px;color:#c9a227">صفحات العدد</h2>'
+                   + "".join(
+                       f'<a href="{u}" target="_blank" style="display:block;margin:0 0 14px">'
+                       f'<img src="{u}" alt="صفحة {ar_n(i)}" loading="lazy" '
+                       'style="width:100%;height:auto;display:block;border:1px solid #2b2b30;border-radius:4px"></a>'
+                       for i, u in enumerate(pages, 1))
+                   + '<div style="height:8px"></div>')
+
     body = (
         '<div class="wrap" style="padding:22px 18px 40px">'
         '<div style="text-align:center;margin:10px 0 18px">'
@@ -34,6 +44,7 @@ def write_web(posts, by_sec, when, issue_no, script, ds, ar_n, ar_date, ad, edit
         'font-weight:800;font-size:20px;padding:18px;border-radius:6px;margin:18px 0">تحميل العدد PDF (A4 للطباعة)</a>'
         f'<a href="{pv}" target="_blank" style="display:block;text-align:center;color:#e6c568;font-size:15px;'
         'margin:-6px 0 22px">معاينة الغلاف</a>'
+        f'{gallery}'
         '<div style="background:#121214;border:1px solid #2b2b30;border-radius:4px;padding:18px;margin-bottom:22px">'
         '<h2 style="margin:0 0 14px;font-size:22px;color:#c9a227">افتتاحية العدد</h2>'
         f'<div style="line-height:1.95">{ed}</div></div>'
