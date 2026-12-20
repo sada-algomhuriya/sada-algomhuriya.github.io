@@ -406,7 +406,29 @@ def header(active=None):
 }})();
 </script>"""
 
+AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو",
+             "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+
+
+def latest_issue():
+    """أحدث عدد إلكتروني منشور (تاريخ ISO) أو None."""
+    try:
+        reg = json.loads((Path(__file__).resolve().parent / "content" / "issues.json").read_text(encoding="utf-8"))
+        return max(reg) if reg else None
+    except Exception:
+        return None
+
+
 def footer():
+    li = latest_issue()
+    issue_link = ""
+    if li:
+        try:
+            d = datetime.date.fromisoformat(li)
+            issue_link = (f'<span><a href="/issue/{li}/">عدد اليوم — {ar_num(d.day)} '
+                          f'{AR_MONTHS[d.month - 1]} {ar_num(d.year)}</a></span>')
+        except Exception:
+            issue_link = ""
     govs = "".join(f'<li><a href="/gov/{s}/">{esc(n)}</a></li>' for n,s,_ in D.GOVERNORATES[:9])
     govs2 = "".join(f'<li><a href="/gov/{s}/">{esc(n)}</a></li>' for n,s,_ in D.GOVERNORATES[9:18])
     govs3 = "".join(f'<li><a href="/gov/{s}/">{esc(n)}</a></li>' for n,s,_ in D.GOVERNORATES[18:])
@@ -423,6 +445,7 @@ def footer():
   </div>
   <div class="bottom">
     <span>© {ar_num(datetime.datetime.now().year)} صدى الجمهورية — جميع الحقوق محفوظة</span>
+    {issue_link}
     <span>{esc(D.SITE_NAME_EN)}</span>
   </div>
 </div></footer>

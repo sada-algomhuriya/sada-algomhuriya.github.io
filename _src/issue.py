@@ -643,17 +643,30 @@ def back_page(when, num, issue_no):
 
 
 def editorial_for(posts, when):
+    """افتتاحية العدد: تُبنى من أخبار اليوم نفسه، بلا أرقام أو تصريحات مخترعة."""
+    lead = posts[0]
     govs = []
     for p in posts:
         g = p.get("governorate")
         if g and g != "مصر" and g not in govs:
             govs.append(g)
-    return [
-        "يبدأ «صدى الجمهورية» عدده الإلكتروني الأول بشأن يمس كل بيت: أسعار السلع والخبز المدعم بعد تحريك أسعار الوقود. "
-        "أكدت وزارة التموين أن السعر للمواطن لم يتغير، وأن مبادرة خفض أسعار ثلاثين سلعة أساسية مستمرة ستة أشهر.",
-        f"ويضم العدد {ar_n(len(posts))} أخبار من محافظات: " + "، ".join(govs) + "، "
-        "كل خبر منشور على الموقع بمصدره وتاريخه، ونص نشرة الصبح كاملة في صفحة النشرة.",
-    ]
+    secs = []
+    for p in posts:
+        sec = p.get("section")
+        if sec and sec not in secs:
+            secs.append(sec)
+    first = f"يبدأ «صدى الجمهورية» عدده الإلكتروني لهذا اليوم بخبر «{ad(lead['title'])}»، وهو الخبر الرئيسي في العدد."
+    if lead.get("dek"):
+        first += f" {ad(lead['dek'])}."
+    if govs:
+        second = (f"ويضم العدد {ar_n(len(posts))} أخبار من محافظات: " + "، ".join(govs) + "، "
+                  "كل خبر منشور على الموقع بمصدره وتاريخه، ونص نشرة الصبح كاملة في صفحة النشرة.")
+    else:
+        second = (f"ويضم العدد {ar_n(len(posts))} أخبار، "
+                  "كل خبر منشور على الموقع بمصدره وتاريخه، ونص نشرة الصبح كاملة في صفحة النشرة.")
+    if secs:
+        second += " وتوزعت الأخبار على أبواب: " + "، ".join(secs) + "."
+    return [first, second]
 
 
 def build_pdf(pages, out):
@@ -708,8 +721,9 @@ def main():
         page_no += 1
     pages.append(editorial_page(posts, by_sec, when, page_no, issue_no))
     page_no += 1
-    pages.append(bulletin_page(script, when, page_no, f"نشرة الصبح، {ar_date(when)}"))
-    page_no += 1
+    if script.strip():
+        pages.append(bulletin_page(script, when, page_no, f"نشرة الصبح، {ar_date(when)}"))
+        page_no += 1
     pages.append(back_page(when, page_no, issue_no))
 
     out_pdf = ROOT / "assets" / "issues" / f"{ds}.pdf"
