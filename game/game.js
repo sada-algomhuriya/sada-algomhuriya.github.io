@@ -252,8 +252,8 @@ const homeRing = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.14, 8, 26),
 homeRing.rotation.x = -Math.PI / 2;
 homeRing.position.set(HOME.x, 0.12, HOME.z + 4.6);
 world.add(homeRing);
-const homeArrow = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.95, 4), mat(0xf2d472, { emissive: 0x6b5310, emissiveIntensity: 0.5 }));
-homeArrow.position.set(HOME.x, 7.4, HOME.doorZ + 0.2);
+const homeArrow = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.7, 4), mat(0xf2d472, { emissive: 0x6b5310, emissiveIntensity: 0.5 }));
+homeArrow.position.set(HOME.x, 8.6, HOME.doorZ + 0.2);
 homeArrow.rotation.x = Math.PI;
 world.add(homeArrow);
 
@@ -950,6 +950,7 @@ function enterMosque() {
     updateHudClock();
     el.prayerDoneText.innerHTML = `تقبل الله 🤲<br>+${ar(starReward)} نجوم و +${ar(reward)} نقطة`;
     el.prayerDone.classList.remove('hidden');
+    if (!muted) { try { const full = new Audio('audio/game-adhan-full.mp3'); full.volume = 0.9; full.play().catch(() => {}); } catch (e) {} }
     beep(660, 0.14, 'sine', 0.12);
     beep(880, 0.14, 'sine', 0.12, 0.14);
     beep(1170, 0.24, 'sine', 0.12, 0.28);
@@ -1224,8 +1225,8 @@ function updateDrive(dt) {
   const dist = V.dist, height = V.height;
   const bx = carState.pos.x - Math.sin(carState.yaw) * dist;
   const bz = carState.pos.z - Math.cos(carState.yaw) * dist;
-  const ct = Math.max(0.42, camClearT(carState.pos.x, carState.pos.z, bx, bz) - 0.08);
-  tmpV.set(carState.pos.x + (bx - carState.pos.x) * ct, height + (1 - ct) * 5.5, carState.pos.z + (bz - carState.pos.z) * ct);
+  const ct = Math.max(0.46, camClearT(carState.pos.x, carState.pos.z, bx, bz) - 0.08);
+  tmpV.set(carState.pos.x + (bx - carState.pos.x) * ct, height + (1 - ct) * 5.0, carState.pos.z + (bz - carState.pos.z) * ct);
   cam.position.lerp(tmpV, 1 - Math.pow(0.0015, dt));
   camTarget.set(carState.pos.x + Math.sin(carState.yaw) * 2.2, 1.5, carState.pos.z + Math.cos(carState.yaw) * 2.2);
   cam.lookAt(camTarget);
@@ -1315,7 +1316,7 @@ function frameBody() {
   mosqueRing.scale.setScalar(1 + Math.sin(performance.now() / 500) * (prayerDue ? 0.12 : 0.04));
   mosqueBeam.material.opacity = prayerDue ? 0.26 + Math.sin(performance.now() / 320) * 0.1 : 0.1;
   mosqueBeam.visible = prayerDue || mode === 'drive';
-  homeArrow.position.y = 7.4 + Math.sin(performance.now() / 600) * 0.25;
+  homeArrow.position.y = 8.6 + Math.sin(performance.now() / 600) * 0.25;
   homeArrow.rotation.y += dt * 1.2;
 
   renderer.render(mode === 'room' ? room : world, mode === 'room' ? roomCam : cam);
