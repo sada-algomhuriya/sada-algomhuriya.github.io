@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /nour/
 
 Sitemap: https://sada-algomhuriya.github.io/sitemap.xml

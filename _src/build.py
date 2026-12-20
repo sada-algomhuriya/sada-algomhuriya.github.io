@@ -874,7 +874,7 @@ def build_rss(posts):
     write("/rss.xml", xml)
 
 def build_robots():
-    write("/robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
+    write("/robots.txt", f"User-agent: *\nAllow: /\nDisallow: /nour/\n\nSitemap: {BASE}/sitemap.xml\n")
 
 def build_404():
     body = """<main><div class="wrap" style="text-align:center;padding:60px 0">
@@ -924,6 +924,11 @@ def main():
     build_rss(posts)
     build_robots()
     build_404()
+    try:
+        import nour
+        nour.build()
+    except Exception as e:
+        print(f"nour: {e}")
     print(f"built {len(posts)} posts")
 
 if __name__ == "__main__":
