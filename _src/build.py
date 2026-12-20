@@ -438,7 +438,7 @@ def footer():
       <img src="/assets/logo-mark.png" alt="صدى الجمهورية" height="56" style="height:56px;width:auto;margin-bottom:12px">
       <h4>صدى الجمهورية</h4>
       <p style="margin:0 0 12px;line-height:1.9">موقع إخباري مصري يتابع أخبار المحافظات والأحداث المحلية في جميع محافظات مصر، وينشر الأخبار مع ذكر مصادرها.</p>
-      <p style="margin:0"><a href="/about/">من نحن</a> · <a href="/governorates/">أخبار المحافظات</a> · <a href="/issue/">العدد الإلكتروني</a> · <a href="/studio/">الاستوديو</a> · <a href="/rss.xml">RSS</a></p>
+      <p style="margin:0"><a href="/about/">من نحن</a> · <a href="/governorates/">أخبار المحافظات</a> · <a href="/issue/">العدد الإلكتروني</a> · <a href="/studio/">الاستوديو</a> · <a href="/game/">لعبة الأطفال</a> · <a href="/rss.xml">RSS</a></p>
     </div>
     <div><h4>محافظات</h4><ul>{govs}</ul></div>
     <div><h4>&nbsp;</h4><ul>{govs2}</ul></div>
