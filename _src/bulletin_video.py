@@ -33,6 +33,12 @@ MUTED = (152, 152, 160)
 FONT_PATH = ROOT / "_src" / "fonts" / "Cairo-VF.ttf"
 LOGO = ROOT / "assets" / "logo-mark.png"
 SITE = "sada-algomhuriya.github.io"
+AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def ard(t):
+    """كل الأرقام على الكارت عربية، حتى لو النص جاي بأرقام لاتينية."""
+    return str(t).translate(AR_DIGITS)
 
 
 def font(size, weight="Bold"):
@@ -118,7 +124,7 @@ def card_item(bg, post, when, idx, total):
     rtl(d, (W - 70 - 28, top + 12), sec, f_chip, (10, 10, 11))
 
     f_h = font(62)
-    lines = wrap(d, post["title"], f_h, W - 150)[:5]
+    lines = wrap(d, ard(post["title"]), f_h, W - 150)[:5]
     y = top + 130
     for ln in lines:
         rtl(d, (W - 70, y), ln, f_h, WHITE)
@@ -126,7 +132,7 @@ def card_item(bg, post, when, idx, total):
 
     if post.get("dek"):
         f_d = font(34)
-        dlines = wrap(d, post["dek"], f_d, W - 170)[:3]
+        dlines = wrap(d, ard(post["dek"]), f_d, W - 170)[:3]
         y += 26
         for ln in dlines:
             rtl(d, (W - 70, y), ln, f_d, (188, 188, 196))
