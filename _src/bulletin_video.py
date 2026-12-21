@@ -140,7 +140,7 @@ def card_item(bg, post, when, idx, total):
 
     d.line([(70, H - 170), (W - 70, H - 170)], fill=(40, 40, 46), width=2)
     rtl(d, (W - 70, H - 150), SITE, font(30), GOLD2)
-    d.text((70, H - 150), f"{idx} / {total}", font=font(30), fill=MUTED, anchor="la")
+    d.text((70, H - 150), ard(f"{idx}/{total}"), font=font(30), fill=MUTED, anchor="la")
     return img
 
 
