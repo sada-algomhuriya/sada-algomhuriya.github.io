@@ -77,7 +77,7 @@ def main():
         try:
             vid_name = name.rsplit(".", 1)[0] + ".mp4"
             subprocess.run([sys.executable, str(ROOT / "_src" / "bulletin_video.py"),
-                            "--audio", str(DEST / name), "--date", day,
+                            "--audio", str(DEST / name), "--date", day, "--slot", slot,
                             "--out", str(DEST / vid_name)], check=True)
             video = vid_name
         except Exception as e:
