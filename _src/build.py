@@ -695,8 +695,8 @@ def build_gov_index(posts):
     page("/governorates/", f"أخبار المحافظات — {D.SITE_NAME}",
          "أخبار جميع محافظات مصر مرتبة حسب المحافظة على صدى الجمهورية.", body, active="/governorates/")
 
-SLOT_LABELS = {"morning": "نشرة الصبح", "noon": "نشرة الظهر",
-               "evening": "نشرة المساء", "night": "نشرة الليل"}
+SLOT_LABELS = {"morning": "نشرة الصبح", "noon": "نشرة الضهر",
+               "evening": "نشرة المساء", "night": "آخر اليوم"}
 
 
 def slot_of(dt):
