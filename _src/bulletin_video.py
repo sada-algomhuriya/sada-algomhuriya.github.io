@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "_src"))
 import data as D  # noqa: E402
-from build import load_posts, parse_dt, ar_date  # noqa: E402
+from build import load_posts, parse_dt, ar_date, SLOT_LABELS  # noqa: E402
 
 W = H = 1080
 FPS = 15
@@ -88,7 +88,7 @@ def paste_logo(img, h, center=None, right=None, top=60):
     img.paste(lg, (x, top), lg)
 
 
-def card_intro(bg, when):
+def card_intro(bg, when, label=""):
     img = bg.copy()
     d = ImageDraw.Draw(img)
     paste_logo(img, 230, center=W // 2, top=300)
@@ -96,7 +96,8 @@ def card_intro(bg, when):
     rtl(d, (W // 2, 640), "نشرة صدى الجمهورية", f_t, WHITE, anchor="ma")
     bb = d.textbbox((W // 2, 640), "نشرة صدى الجمهورية", font=f_t, anchor="ma", direction="rtl", language="ar")
     d.line([(W // 2 - 130, bb[3] + 30), (W // 2 + 130, bb[3] + 30)], fill=GOLD, width=4)
-    rtl(d, (W // 2, 780), ar_date(when), font(42), GOLD2, anchor="ma")
+    title_line = (label + " — " + ar_date(when)) if label else ar_date(when)
+    rtl(d, (W // 2, 780), title_line, font(40), GOLD2, anchor="ma")
     rtl(d, (W // 2, 860), "أخبار مصر والمحافظات — كل خبر بمصدره", font(34), MUTED, anchor="ma")
     return img
 
@@ -163,6 +164,7 @@ def main():
     ap.add_argument("--before", default=None, help="ISO datetime: only posts published at or before this moment")
     ap.add_argument("--intro", type=float, default=3.2)
     ap.add_argument("--outro", type=float, default=4.0)
+    ap.add_argument("--slot", default="", help="morning/noon/evening/night — اسم النشرة على الكارت الافتتاحي")
     a = ap.parse_args()
 
     audio = Path(a.audio)
@@ -182,7 +184,8 @@ def main():
 
     total_w = sum(weight(p) for p in posts)
     body = max(10.0, dur - a.intro - a.outro)
-    segs = [(card_intro(bg := background(), when), a.intro)]
+    intro_label = SLOT_LABELS.get(a.slot, "") if a.slot else ""
+    segs = [(card_intro(bg := background(), when, intro_label), a.intro)]
     for i, p in enumerate(posts, 1):
         segs.append((card_item(bg, p, when, i, len(posts)), body * weight(p) / total_w))
     segs.append((card_outro(bg), a.outro))
