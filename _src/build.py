@@ -202,6 +202,7 @@ main{padding:28px 0 44px}
 .chip.gray{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
 .meta{color:var(--muted);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .meta .dot{width:4px;height:4px;border-radius:50%;background:var(--gold);display:inline-block}
+.kindtag{display:inline-block;margin-inline-start:8px;padding:2px 8px;border:1px solid var(--gold-dim);border-radius:999px;color:var(--gold2);font-size:12px;font-weight:700;vertical-align:middle;white-space:nowrap}
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.gallery figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}.gallery img{width:100%;height:auto;display:block}@media(max-width:700px){.gallery{grid-template-columns:1fr}}
 .hero{display:grid;grid-template-columns:1.9fr 1fr;gap:24px;padding-bottom:28px;border-bottom:1px solid var(--line)}
 .lead{display:block}
@@ -516,6 +517,11 @@ def load_posts():
     posts.sort(key=lambda p: parse_dt(p["date"]), reverse=True)
     return posts
 
+def kind_badge(p):
+    """علامة صغيرة «مقال» في القوايم — الأخبار العادية من غير أي علامة."""
+    return '<span class="kindtag">مقال</span>' if p.get("kind") == "article" else ""
+
+
 def card_li(p, show_thumb=True):
     gov_name, gov_slug, _ = D.GOV_BY_NAME.get(p.get("governorate"), ("مصر","egypt",""))
     thumb = f'<div class="thumb"><img src="{esc(cover_of(p))}" alt="{esc(p["title"])}" loading="lazy" width="600" height="450"></div>' if (show_thumb and cover_of(p)) else ""
@@ -523,14 +529,13 @@ def card_li(p, show_thumb=True):
     return f"""<li>
   <div>
     <div class="meta" style="margin-bottom:6px"><a class="chip" href="/gov/{gov_slug}/">{esc(gov_name)}</a><span class="dot"></span><span>{fmt_ts(p)}</span></div>
-    <h3><a href="{post_url(p)}">{esc(p['title'])}</a></h3>
+    <h3><a href="{post_url(p)}">{esc(p['title'])}</a>{kind_badge(p)}</h3>
     <p>{esc(dek)}</p>
   </div>
   {thumb}
 </li>"""
 
 def build_home(posts):
-    posts = [p for p in posts if p.get("kind") != "article"]
     if not posts:
         body = f"""<main><div class="wrap"><h1 class="sec-title">صدى الجمهورية</h1><p class="empty">لا توجد أخبار منشورة بعد.</p></div></main>"""
         page("/", f"{D.SITE_NAME} — {D.SITE_TAGLINE}", D.SITE_DESC, body)
