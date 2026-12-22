@@ -203,7 +203,7 @@ main{padding:28px 0 44px}
 .meta{color:var(--muted);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .meta .dot{width:4px;height:4px;border-radius:50%;background:var(--gold);display:inline-block}
 .kindtag{display:inline-block;margin-inline-start:8px;padding:2px 8px;border:1px solid var(--gold-dim);border-radius:999px;color:var(--gold2);font-size:12px;font-weight:700;vertical-align:middle;white-space:nowrap}
-.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.gallery figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}.gallery img{width:100%;height:auto;display:block}@media(max-width:700px){.gallery{grid-template-columns:1fr}}
+.gallery{display:grid;grid-template-columns:1fr;gap:14px;margin:18px 0;justify-items:center}.gallery figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:680px;width:100%;text-align:center}.gallery img{width:auto;max-width:100%;max-height:70vh;height:auto;display:inline-block;margin:0 auto}
 .hero{display:grid;grid-template-columns:1.9fr 1fr;gap:24px;padding-bottom:28px;border-bottom:1px solid var(--line)}
 .lead{display:block}
 .lead .cover{margin-top:14px;aspect-ratio:16/8.5;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:2px}
@@ -242,8 +242,8 @@ article.head h1{font-family:"Tajawal","Cairo",sans-serif;font-size:clamp(26px,3.
 article.head .dek{font-size:19px;color:#c9c9cf;margin:0 0 14px;line-height:1.8}
 .crumbs{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:2px}
 .crumbs a{color:var(--gold)}
-figure.cover{margin:14px 0 22px}
-figure.cover img{width:100%;border-radius:2px;border:1px solid var(--line)}
+figure.cover{margin:14px 0 22px;background:var(--panel);border:1px solid var(--line);border-radius:2px;text-align:center;padding:10px 0}
+figure.cover img{width:auto;max-width:100%;max-height:82vh;height:auto;display:inline-block;border:0;border-radius:0}
 figure.cover figcaption{font-size:12.5px;color:var(--muted);margin-top:8px}
 .article-body{max-width:760px;margin-top:6px;font-size:18.5px;line-height:2.05;color:#e8e8ea}
 .article-body p{margin:0 0 20px}
@@ -497,6 +497,10 @@ def asset_url(rel):
 def cover_of(post):
     return asset_url(post.get("image") or "")
 
+def card_of(post):
+    # thumbnails in lists/related: prefer a landscape card image so nothing gets cropped awkwardly
+    return asset_url(post.get("card_image") or post.get("image") or "")
+
 def og_of(post):
     # unique file per article: no cache-buster needed, and crawlers get a clean URL
     return post.get("og_image") or cover_of(post)
@@ -524,7 +528,7 @@ def kind_badge(p):
 
 def card_li(p, show_thumb=True):
     gov_name, gov_slug, _ = D.GOV_BY_NAME.get(p.get("governorate"), ("مصر","egypt",""))
-    thumb = f'<div class="thumb"><img src="{esc(cover_of(p))}" alt="{esc(p["title"])}" loading="lazy" width="600" height="450"></div>' if (show_thumb and cover_of(p)) else ""
+    thumb = f'<div class="thumb"><img src="{esc(card_of(p))}" alt="{esc(p["title"])}" loading="lazy" width="600" height="450"></div>' if (show_thumb and card_of(p)) else ""
     dek = p.get("dek") or ""
     return f"""<li>
   <div>
@@ -551,13 +555,13 @@ def build_home(posts):
     <h1>{esc(lead['title'])}</h1>
     <p>{esc(lead.get('dek',''))}</p>
     <div class="meta"><span>{fmt_ts(lead)}</span><span class="dot"></span><span>{esc(lead.get('section','أخبار'))}</span></div>
-    <div class="cover"><img src="{esc(cover_of(lead))}" alt="{esc(lead['title'])}" width="1200" height="675"></div>
+    <div class="cover"><img src="{esc(card_of(lead))}" alt="{esc(lead['title'])}" width="1200" height="675"></div>
   </a>
   <div class="side-list">"""
     for p in rest[:4]:
         g = D.GOV_BY_NAME.get(p.get("governorate"), ("مصر","egypt",""))[0]
         hero += f"""<a class="side-item" href="{post_url(p)}">
-      <div class="thumb"><img src="{esc(cover_of(p))}" alt="{esc(p['title'])}" loading="lazy" width="300" height="300"></div>
+      <div class="thumb"><img src="{esc(card_of(p))}" alt="{esc(p['title'])}" loading="lazy" width="300" height="300"></div>
       <div><div class="meta" style="margin-bottom:4px"><span>{esc(g)}</span><span class="dot"></span><span>{fmt_ts(p).split(' — ')[0]}</span></div>
       <h3>{esc(p['title'])}</h3></div>
     </a>"""
@@ -610,7 +614,7 @@ def build_article(p, posts):
     rel = [x for x in posts if x["slug"] != p["slug"] and (x.get("governorate")==p.get("governorate") or x.get("section")==sec_name)][:3]
     rel_html = ""
     if rel:
-        cards = "".join(f"""<div><a href="{post_url(x)}"><div class="thumb"><img src="{esc(cover_of(x))}" alt="{esc(x['title'])}" loading="lazy" width="600" height="338"></div><h3><a href="{post_url(x)}">{esc(x['title'])}</a></h3></a></div>""" for x in rel)
+        cards = "".join(f"""<div><a href="{post_url(x)}"><div class="thumb"><img src="{esc(card_of(x))}" alt="{esc(x['title'])}" loading="lazy" width="600" height="338"></div><h3><a href="{post_url(x)}">{esc(x['title'])}</a></h3></a></div>""" for x in rel)
         rel_html = f'<div class="related"><h2 class="sec-title">اقرأ أيضًا</h2><div class="grid">{cards}</div></div>'
     from urllib.parse import quote
     enc = quote(url, safe="")
