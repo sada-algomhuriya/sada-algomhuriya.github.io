@@ -122,6 +122,13 @@ def card_item(bg, post, when, idx, total):
     top = 236
     d.rounded_rectangle([W - 70 - cw, top, W - 70, top + 62], radius=3, fill=GOLD)
     rtl(d, (W - 70 - 28, top + 12), sec, f_chip, (10, 10, 11))
+    if post.get("kind") == "article":
+        # علامة «مقال» جنب شريط القسم
+        f_k = font(30)
+        kw = d.textlength("مقال", font=f_k) + 44
+        kx2 = W - 70 - cw - 14
+        d.rounded_rectangle([kx2 - kw, top, kx2, top + 62], radius=3, outline=GOLD2, width=3, fill=(26, 24, 14))
+        rtl(d, (kx2 - 22, top + 14), "مقال", f_k, GOLD2)
 
     f_h = font(62)
     lines = wrap(d, ard(post["title"]), f_h, W - 150)[:5]
