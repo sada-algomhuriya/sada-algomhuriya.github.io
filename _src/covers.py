@@ -150,6 +150,18 @@ def _crop_cover(img, w, h):
     top = int((nh - h) * 0.35)
     return img.crop((left, top, left + w, top + h))
 
+def photo_crop(out_path, src_path, w, h, focus=0.35):
+    """قص حقيقي لصورة فوتوغرافية (cover crop) — من غير بلوكات مموّهة ولا شريط فاضي."""
+    img = Image.open(src_path).convert("RGB")
+    sw, sh = img.size
+    scale = max(w / sw, h / sh)
+    nw, nh = int(sw * scale + 0.5), int(sh * scale + 0.5)
+    img = img.resize((nw, nh), Image.LANCZOS)
+    left = (nw - w) // 2
+    top = int((nh - h) * focus)
+    img.crop((left, top, left + w, top + h)).save(out_path, quality=88, optimize=True)
+
+
 def make_card(out_path, photo_path, title, gov="", section="", date_str="", w=1200, h=630):
     """Facebook card: the item's own photo with a scrim, headline and house branding."""
     photo = Image.open(photo_path).convert("RGB")

@@ -203,7 +203,7 @@ main{padding:28px 0 44px}
 .meta{color:var(--muted);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .meta .dot{width:4px;height:4px;border-radius:50%;background:var(--gold);display:inline-block}
 .kindtag{display:inline-block;margin-inline-start:8px;padding:2px 8px;border:1px solid var(--gold-dim);border-radius:999px;color:var(--gold2);font-size:12px;font-weight:700;vertical-align:middle;white-space:nowrap}
-.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.gallery figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}.gallery img{width:100%;height:auto;display:block}@media(max-width:700px){.gallery{grid-template-columns:1fr}}
+.gal-single{max-width:560px;margin:22px auto}.gal-single img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:var(--panel)}.gal-single figcaption{font-size:12.5px;color:var(--ink-2);text-align:center;margin-top:8px}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.gallery figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}.gallery img{width:100%;height:auto;display:block}@media(max-width:700px){.gallery{grid-template-columns:1fr}}
 .hero{display:grid;grid-template-columns:1.9fr 1fr;gap:24px;padding-bottom:28px;border-bottom:1px solid var(--line)}
 .lead{display:block}
 .lead .cover{margin-top:14px;aspect-ratio:16/8.5;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:2px}
@@ -618,9 +618,15 @@ def build_article(p, posts):
     fb_url = "https://www.facebook.com/sharer/sharer.php?u=" + enc
     wa_url = "https://wa.me/?text=" + quote(p["title"] + " " + url, safe="")
     _gal = p.get("gallery") or []
-    gallery_html = ('<div class="gallery">' + "".join(
-        f'<figure><img src="{esc(g)}" alt="{esc(p["title"])}" loading="lazy" width="1200" height="675"></figure>'
-        for g in _gal) + "</div>") if _gal else ""
+    if len(_gal) == 1:
+        gallery_html = (f'<figure class="gal-single"><img src="{esc(_gal[0])}" alt="{esc(p["title"])}" '
+                        f'loading="lazy"></figure>')
+    elif _gal:
+        gallery_html = ('<div class="gallery">' + "".join(
+            f'<figure><img src="{esc(g)}" alt="{esc(p["title"])}" loading="lazy"></figure>'
+            for g in _gal) + "</div>")
+    else:
+        gallery_html = ""
 
     body = f"""<main><div class="wrap">
   <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/gov/{gov_slug}/">{esc(gov_name)}</a> › <a href="/section/{sec_slug}/">{esc(sec_name)}</a></div>

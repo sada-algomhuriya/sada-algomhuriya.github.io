@@ -18,6 +18,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import data as D
 import covers
+from PIL import Image
 
 CONTENT = HERE / "content" / "posts.json"
 SECTIONS_FILE = HERE / "content" / "sections.json"
@@ -147,11 +148,16 @@ def main():
     if not a.keep_digits:
         title_ar = to_ar_digits(title_ar)
     if a.image:
-        # صورة المُحرِّر كما هي: تُعرض كاملة داخل إطار عريض بدل قصّها
         img_rel = f"/assets/covers/{slug}.jpg"
-        covers.frame_poster(ROOT / img_rel.lstrip("/"), a.image, 1200, 675)
         og_rel = f"/assets/og/{slug}.jpg"
-        covers.frame_poster(ROOT / og_rel.lstrip("/"), a.image, 1200, 630)
+        if a.image_fit == "frame":
+            # بوستر مصمّم: يتعرض كامل داخل إطار عريض
+            covers.frame_poster(ROOT / img_rel.lstrip("/"), a.image, 1200, 675)
+            covers.frame_poster(ROOT / og_rel.lstrip("/"), a.image, 1200, 630)
+        else:
+            # صورة فوتوغرافية: قص حقيقي ١٦:٩ متمركز على الموضوع
+            covers.photo_crop(ROOT / img_rel.lstrip("/"), a.image, 1200, 675)
+            covers.photo_crop(ROOT / og_rel.lstrip("/"), a.image, 1200, 630)
     else:
         img_rel = f"/assets/covers/{slug}.jpg"
         covers.make_cover(ROOT / img_rel.lstrip("/"), title_ar, gov if gov != "مصر" else "",
@@ -163,7 +169,17 @@ def main():
     gal_rel = []
     for gi, gp in enumerate(a.gallery, start=2):
         rel = f"/assets/covers/{slug}-{gi}.jpg"
-        covers.frame_poster(ROOT / rel.lstrip("/"), gp, 1200, 675)
+        if a.image_fit == "frame":
+            covers.frame_poster(ROOT / rel.lstrip("/"), gp, 1200, 675)
+        else:
+            _im = Image.open(gp)
+            _w, _h = _im.size
+            _im.close()
+            if _h > _w:
+                # بورتريه: يفضل طولي بنسبة ٤:٥ بدل ما يتقصّ لعريض
+                covers.photo_crop(ROOT / rel.lstrip("/"), gp, 900, 1125, focus=0.18)
+            else:
+                covers.photo_crop(ROOT / rel.lstrip("/"), gp, 1200, 675)
         gal_rel.append(rel)
     post = {
         "id": slug, "slug": slug, "title": title_ar, "dek": dek,
