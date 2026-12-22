@@ -21,8 +21,8 @@
    "فخر كبير أن نرى نماذج شابة تمتلك الطموح والعزيمة وتسعى إلى ترك بصمة مميزة في مجالها",
    "ألف مبارك هذا التفوق ومنها إلى مراتب أعلى من النجاح والتميز بإذن الله"
   ],
-  "section": "أخبار المحافظات",
-  "section_slug": "governorates-news",
+  "section": "المقالات الصحفية",
+  "section_slug": "opinion",
   "governorate": "الفيوم",
   "governorates": [
    "الفيوم"
@@ -31,7 +31,8 @@
   "sources": [],
   "image": "/assets/covers/20261222-nha-alshadhly-thsd-almrkz-alawl-kafdl-wkyl-nyaba-fy-msabqa-q.jpg",
   "og_image": "/assets/og/20261222-nha-alshadhly-thsd-almrkz-alawl-kafdl-wkyl-nyaba-fy-msabqa-q.jpg",
-  "author": "صدى الجمهورية"
+  "author": "صدى الجمهورية",
+  "kind": "article"
  },
  {
   "id": "20261222-aldqhlya-aldfaa-althamna-mn-hawyat-alqmama-lhy-ghrb-almnswra",

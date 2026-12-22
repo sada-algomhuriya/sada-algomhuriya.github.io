@@ -504,6 +504,11 @@ def fmt_ts(post):
     dt = parse_dt(post["date"])
     return f'{ar_date(dt)} — {ar_time(dt)}'
 
+def post_url(p):
+    """رابط الخبر أو المقال: المقالات لها مسار مستقل."""
+    return f"/articles/{p['slug']}/" if p.get("kind") == "article" else f"/news/{p['slug']}/"
+
+
 def load_posts():
     if not CONTENT.exists():
         return []
@@ -518,13 +523,14 @@ def card_li(p, show_thumb=True):
     return f"""<li>
   <div>
     <div class="meta" style="margin-bottom:6px"><a class="chip" href="/gov/{gov_slug}/">{esc(gov_name)}</a><span class="dot"></span><span>{fmt_ts(p)}</span></div>
-    <h3><a href="/news/{p['slug']}/">{esc(p['title'])}</a></h3>
+    <h3><a href="{post_url(p)}">{esc(p['title'])}</a></h3>
     <p>{esc(dek)}</p>
   </div>
   {thumb}
 </li>"""
 
 def build_home(posts):
+    posts = [p for p in posts if p.get("kind") != "article"]
     if not posts:
         body = f"""<main><div class="wrap"><h1 class="sec-title">صدى الجمهورية</h1><p class="empty">لا توجد أخبار منشورة بعد.</p></div></main>"""
         page("/", f"{D.SITE_NAME} — {D.SITE_TAGLINE}", D.SITE_DESC, body)
@@ -533,7 +539,7 @@ def build_home(posts):
     rest = posts[1:]
     gov_name, gov_slug, _ = D.GOV_BY_NAME.get(lead.get("governorate"), ("مصر","egypt",""))
     hero = f"""<section class="hero">
-  <a class="lead" href="/news/{lead['slug']}/">
+  <a class="lead" href="{post_url(lead)}">
     <span class="chip">{esc(gov_name)}</span>
     <h1>{esc(lead['title'])}</h1>
     <p>{esc(lead.get('dek',''))}</p>
@@ -543,7 +549,7 @@ def build_home(posts):
   <div class="side-list">"""
     for p in rest[:4]:
         g = D.GOV_BY_NAME.get(p.get("governorate"), ("مصر","egypt",""))[0]
-        hero += f"""<a class="side-item" href="/news/{p['slug']}/">
+        hero += f"""<a class="side-item" href="{post_url(p)}">
       <div class="thumb"><img src="{esc(cover_of(p))}" alt="{esc(p['title'])}" loading="lazy" width="300" height="300"></div>
       <div><div class="meta" style="margin-bottom:4px"><span>{esc(g)}</span><span class="dot"></span><span>{fmt_ts(p).split(' — ')[0]}</span></div>
       <h3>{esc(p['title'])}</h3></div>
@@ -586,7 +592,7 @@ def build_article(p, posts):
     gov_name, gov_slug, _ = D.GOV_BY_NAME.get(p.get("governorate"), ("مصر","egypt",""))
     sec_name = p.get("section","أخبار")
     sec_slug = section_slug(sec_name)
-    path = f"/news/{p['slug']}/"
+    path = post_url(p)
     url = BASE + path
     desc = p.get("dek") or plain(" ".join(p.get("body", []))[:200])
     sources = p.get("sources") or []
@@ -597,7 +603,7 @@ def build_article(p, posts):
     rel = [x for x in posts if x["slug"] != p["slug"] and (x.get("governorate")==p.get("governorate") or x.get("section")==sec_name)][:3]
     rel_html = ""
     if rel:
-        cards = "".join(f"""<div><a href="/news/{x['slug']}/"><div class="thumb"><img src="{esc(cover_of(x))}" alt="{esc(x['title'])}" loading="lazy" width="600" height="338"></div><h3><a href="/news/{x['slug']}/">{esc(x['title'])}</a></h3></a></div>""" for x in rel)
+        cards = "".join(f"""<div><a href="{post_url(x)}"><div class="thumb"><img src="{esc(cover_of(x))}" alt="{esc(x['title'])}" loading="lazy" width="600" height="338"></div><h3><a href="{post_url(x)}">{esc(x['title'])}</a></h3></a></div>""" for x in rel)
         rel_html = f'<div class="related"><h2 class="sec-title">اقرأ أيضًا</h2><div class="grid">{cards}</div></div>'
     from urllib.parse import quote
     enc = quote(url, safe="")
@@ -651,6 +657,14 @@ def build_article(p, posts):
              + '<script type="application/ld+json">' + json.dumps(crumb, ensure_ascii=False) + '</script>')
     page(path, f"{p['title']} — {D.SITE_NAME}", desc[:160], body, og_type="article",
          image=og_of(p), extra=extra, published=dt.isoformat(), section=sec_name)
+    if p.get("kind") == "article":
+        # المسار القديم /news/<slug>/ يحوّل للمقال بدل ما يبقى ٤٠٤
+        old = f"/news/{p['slug']}/"
+        write(old, '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+                   f'<link rel="canonical" href="{url}">'
+                   f'<meta http-equiv="refresh" content="0;url={path}">'
+                   f'<title>{esc(p["title"])}</title></head><body>'
+                   f'<a href="{path}">{esc(p["title"])}</a></body></html>')
 
 def build_gov(gov, posts):
     name, slug, region = gov
@@ -780,7 +794,7 @@ def build_studio(posts):
     heads = [p for p in posts if parse_dt(p["date"]).astimezone(tz).date() == now.date()]
     if not heads:
         heads = posts[:8]
-    hl = "".join(f'<li><a href="/news/{p["slug"]}/">{esc(p["title"])}</a></li>' for p in heads[:8])
+    hl = "".join(f'<li><a href="{post_url(p)}">{esc(p["title"])}</a></li>' for p in heads[:8])
     if not hl:
         hl = '<li><span class="empty">لا توجد عناوين منشورة اليوم بعد.</span></li>'
 
@@ -860,7 +874,7 @@ def build_sitemap(posts):
             ("/studio/", posts[0]["date"] if posts else None, "daily", "0.7")]
     urls += [(f"/section/{s}/", None, "daily", "0.6") for _,s in ALL_SECTIONS]
     urls += [(f"/gov/{s}/", None, "daily", "0.6") for _,s,_ in D.GOVERNORATES]
-    urls += [(f"/news/{p['slug']}/", p["date"], "weekly", "0.9") for p in posts]
+    urls += [(post_url(p), p["date"], "weekly", "0.9") for p in posts]
     items = []
     for path, lastmod, freq, pri in urls:
         lm = f"<lastmod>{parse_dt(lastmod).date().isoformat()}</lastmod>" if lastmod else ""
@@ -872,7 +886,7 @@ def build_rss(posts):
     items = ""
     for p in posts[:40]:
         dt = parse_dt(p["date"])
-        link = f"{BASE}/news/{p['slug']}/"
+        link = BASE + post_url(p)
         items += f"""<item><title>{esc(p['title'])}</title><link>{link}</link><guid isPermaLink="true">{link}</guid>
 <pubDate>{dt.strftime('%a, %d %b %Y %H:%M:%S %z')}</pubDate><description>{esc(p.get('dek') or plain(' '.join(p.get('body',[]))[:180]))}</description></item>"""
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>

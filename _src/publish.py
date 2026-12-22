@@ -83,6 +83,7 @@ def main():
     ap.add_argument("--dek", default="")
     ap.add_argument("--section", default="أخبار المحافظات")
     ap.add_argument("--gov", default="مصر")
+    ap.add_argument("--kind", default="news", choices=["news", "article"], help="خبر أو مقال")
     ap.add_argument("--source", action="append", default=[], help="العنوان|https://...")
     ap.add_argument("--date", default="", help="ISO datetime, default now (Cairo)")
     ap.add_argument("--slug", default="")
@@ -166,7 +167,7 @@ def main():
         gal_rel.append(rel)
     post = {
         "id": slug, "slug": slug, "title": title_ar, "dek": dek,
-        "gallery": gal_rel,
+        "gallery": gal_rel, "kind": a.kind,
         "body": paras, "section": section, "section_slug": section_slug,
         "governorate": gov, "governorates": govs, "date": dt.isoformat(),
         "sources": sources, "image": img_rel, "og_image": og_rel, "author": D.SITE_NAME,
