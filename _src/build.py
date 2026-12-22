@@ -546,7 +546,7 @@ def build_home(posts):
     hero = f"""<section class="hero">
   <a class="lead" href="{post_url(lead)}">
     <span class="chip">{esc(gov_name)}</span>
-    <h1>{esc(lead['title'])}</h1>
+    <h1>{esc(lead['title'])}{kind_badge(lead)}</h1>
     <p>{esc(lead.get('dek',''))}</p>
     <div class="meta"><span>{fmt_ts(lead)}</span><span class="dot"></span><span>{esc(lead.get('section','أخبار'))}</span></div>
     <div class="cover"><img src="{esc(cover_of(lead))}" alt="{esc(lead['title'])}" width="1200" height="675"></div>
@@ -557,7 +557,7 @@ def build_home(posts):
         hero += f"""<a class="side-item" href="{post_url(p)}">
       <div class="thumb"><img src="{esc(cover_of(p))}" alt="{esc(p['title'])}" loading="lazy" width="300" height="300"></div>
       <div><div class="meta" style="margin-bottom:4px"><span>{esc(g)}</span><span class="dot"></span><span>{fmt_ts(p).split(' — ')[0]}</span></div>
-      <h3>{esc(p['title'])}</h3></div>
+      <h3>{esc(p['title'])}{kind_badge(p)}</h3></div>
     </a>"""
     hero += "</div></section>"
 
