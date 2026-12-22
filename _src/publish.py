@@ -88,6 +88,7 @@ def main():
     ap.add_argument("--slug", default="")
     ap.add_argument("--image-rights", action="store_true", help="confirm the image is ours or license-free and carries no other outlet watermark")
     ap.add_argument("--image", default="", help="صورة جاهزة (مسار) بدل صورة الغلاف المولدة")
+    ap.add_argument("--gallery", action="append", default=[], help="صور إضافية تُعرض داخل الخبر (تتكرر)")
     ap.add_argument("--no-push", action="store_true", help="بناء محلي فقط بدون نشر")
     ap.add_argument("--rebuild", action="store_true", help="أعد بناء الموقع فقط")
     ap.add_argument("--keep-digits", action="store_true", help="لا تحول الأرقام إلى أرقام عربية")
@@ -158,8 +159,14 @@ def main():
         covers.make_cover(ROOT / og_rel.lstrip("/"), title_ar, gov if gov != "مصر" else "",
                           section, ar_date(dt), w=1200, h=630, with_title=True)
 
+    gal_rel = []
+    for gi, gp in enumerate(a.gallery, start=2):
+        rel = f"/assets/covers/{slug}-{gi}.jpg"
+        covers.frame_poster(ROOT / rel.lstrip("/"), gp, 1200, 675)
+        gal_rel.append(rel)
     post = {
         "id": slug, "slug": slug, "title": title_ar, "dek": dek,
+        "gallery": gal_rel,
         "body": paras, "section": section, "section_slug": section_slug,
         "governorate": gov, "governorates": govs, "date": dt.isoformat(),
         "sources": sources, "image": img_rel, "og_image": og_rel, "author": D.SITE_NAME,

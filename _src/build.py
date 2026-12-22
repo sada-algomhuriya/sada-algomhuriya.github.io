@@ -202,6 +202,7 @@ main{padding:28px 0 44px}
 .chip.gray{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
 .meta{color:var(--muted);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .meta .dot{width:4px;height:4px;border-radius:50%;background:var(--gold);display:inline-block}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.gallery figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}.gallery img{width:100%;height:auto;display:block}@media(max-width:700px){.gallery{grid-template-columns:1fr}}
 .hero{display:grid;grid-template-columns:1.9fr 1fr;gap:24px;padding-bottom:28px;border-bottom:1px solid var(--line)}
 .lead{display:block}
 .lead .cover{margin-top:14px;aspect-ratio:16/8.5;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:2px}
@@ -603,6 +604,11 @@ def build_article(p, posts):
     share_url = "https://t.me/share/url?url=" + enc + "&text=" + quote(p["title"], safe="")
     fb_url = "https://www.facebook.com/sharer/sharer.php?u=" + enc
     wa_url = "https://wa.me/?text=" + quote(p["title"] + " " + url, safe="")
+    _gal = p.get("gallery") or []
+    gallery_html = ('<div class="gallery">' + "".join(
+        f'<figure><img src="{esc(g)}" alt="{esc(p["title"])}" loading="lazy" width="1200" height="675"></figure>'
+        for g in _gal) + "</div>") if _gal else ""
+
     body = f"""<main><div class="wrap">
   <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/gov/{gov_slug}/">{esc(gov_name)}</a> › <a href="/section/{sec_slug}/">{esc(sec_name)}</a></div>
   <article class="head">
@@ -613,6 +619,7 @@ def build_article(p, posts):
   </article>
   {f'<figure class="cover"><img src="{esc(cover_of(p))}" alt="{esc(p["title"])}" width="1200" height="675"><figcaption>{esc(p["title"])} — صدى الجمهورية</figcaption></figure>' if cover_of(p) else ''}
   <div class="article-body">{render_body(p.get('body', []))}</div>
+  {gallery_html}
   {src_html}
   <div class="share">
     <a href="{fb_url}" target="_blank" rel="noopener">شارك على فيسبوك</a>
