@@ -47,7 +47,7 @@ def ar_time(hm):
 
 def slot_name(hm):
     h = int(hm[:2])
-    return "نشرة الصبح" if h < 11 else "نشرة الظهر" if h < 16 else "نشرة المساء" if h < 21 else "نشرة الليل"
+    return "نشرة الصبح" if h < 11 else "نشرة الظهر" if h < 16 else "نشرة المساء" if h < 21 else "آخر اليوم"
 
 
 def issues():
