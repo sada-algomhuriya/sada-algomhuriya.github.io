@@ -202,6 +202,14 @@ figure.cover figcaption{font-size:12.5px;color:var(--muted);margin-top:8px}
 .share a:hover{border-color:var(--gold);color:var(--gold2)}
 .related{margin-top:44px;border-top:2px solid var(--gold);padding-top:22px}
 .related .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.artstrip{margin-top:38px;border-top:1px solid var(--line);padding-top:20px}
+.artgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.artcard{display:block}
+.artcard .thumb{aspect-ratio:16/9;overflow:hidden;border-radius:2px;background:var(--panel);border:1px solid var(--line);margin-bottom:10px}
+.artcard .thumb img{width:100%;height:100%;object-fit:cover}
+.artcard h3{font-size:16.5px;line-height:1.65;margin:0 0 6px;color:#fff;font-weight:700}
+.artcard:hover h3{color:var(--gold2)}
+.artcard .ameta{font-size:12.5px;color:var(--muted)}
 .related h3{font-size:16px;margin:0 0 8px;line-height:1.6;color:#fff}
 .related .thumb{aspect-ratio:16/9;overflow:hidden;border-radius:2px;background:var(--panel);margin-bottom:8px;border:1px solid var(--line)}
 .related .thumb img{width:100%;height:100%;object-fit:cover}
@@ -223,6 +231,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
   .hero{grid-template-columns:1fr}
   .cols{grid-template-columns:1fr}
   .related .grid{grid-template-columns:1fr 1fr}
+  .artgrid{grid-template-columns:1fr 1fr}
   .gov-index{grid-template-columns:repeat(2,1fr)}
   footer.site .cols3{grid-template-columns:1fr}
 }
@@ -240,6 +249,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
   .list h3{font-size:16px}
   .side-item{grid-template-columns:92px 1fr}
   .related .grid{grid-template-columns:1fr}
+  .artgrid{grid-template-columns:1fr}
   .article-body{font-size:17.5px;line-height:1.95}
 }
 </style>
@@ -255,7 +265,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
     <a class="brand-cover" href="/"><img src="/assets/cover-mobile.jpg" alt="صدى الجمهورية" width="780" height="270"></a>
     <div class="brand-side">أخبار المحافظات والأحداث المحلية<br>في جميع محافظات مصر</div>
   </div>
-  <div class="ticker"><div class="ticker-inner"><div class="ticker-label">عاجل</div><div class="ticker-view"><div class="ticker-track"><span dir="rtl">مدبولي يعلن مستهدفات البرنامج الوطني للتحول الاقتصادي حتى ٢٠٣٠</span><span dir="rtl">الدولار يتراجع أمام الجنيه في منتصف تعاملات الخميس</span><span dir="rtl">الدقهلية: ضعف ضغط المياه ٦ ساعات اليوم في قرى بلقاس وطلخا ونبروه</span><span dir="rtl">المنيا: ٢٦٣ مخالفة تموينية في حملات على المخابز والأسواق</span><span dir="rtl">سوهاج: ٩٧ مشروع طرق ورفع كفاءة بـ٥١١ مليون جنيه خلال ٢٠٢٦</span><span dir="rtl">الإسكندرية ترفع درجة الاستعداد لمواجهة النوات وتطهير شنايش الأمطار</span><span dir="rtl">الصحة: إرشادات لحماية المواطنين من تراجع جودة الهواء اليوم</span><span dir="rtl">الزمالك يفقد مدربه وثلاثة لاعبين قبل قمة بيراميدز في الدوري</span><span dir="rtl">مدبولي يعلن مستهدفات البرنامج الوطني للتحول الاقتصادي حتى ٢٠٣٠</span><span dir="rtl">الدولار يتراجع أمام الجنيه في منتصف تعاملات الخميس</span><span dir="rtl">الدقهلية: ضعف ضغط المياه ٦ ساعات اليوم في قرى بلقاس وطلخا ونبروه</span><span dir="rtl">المنيا: ٢٦٣ مخالفة تموينية في حملات على المخابز والأسواق</span><span dir="rtl">سوهاج: ٩٧ مشروع طرق ورفع كفاءة بـ٥١١ مليون جنيه خلال ٢٠٢٦</span><span dir="rtl">الإسكندرية ترفع درجة الاستعداد لمواجهة النوات وتطهير شنايش الأمطار</span><span dir="rtl">الصحة: إرشادات لحماية المواطنين من تراجع جودة الهواء اليوم</span><span dir="rtl">الزمالك يفقد مدربه وثلاثة لاعبين قبل قمة بيراميدز في الدوري</span></div></div></div></div>
+  <div class="ticker"><div class="ticker-inner"><div class="ticker-label">عاجل</div><div class="ticker-view"><div class="ticker-track"><span dir="rtl">الدولار يتراجع أمام الجنيه في منتصف تعاملات الخميس</span><span dir="rtl">الدقهلية: ضعف ضغط المياه ٦ ساعات اليوم في قرى بلقاس وطلخا ونبروه</span><span dir="rtl">المنيا: ٢٦٣ مخالفة تموينية في حملات على المخابز والأسواق</span><span dir="rtl">سوهاج: ٩٧ مشروع طرق ورفع كفاءة بـ٥١١ مليون جنيه خلال ٢٠٢٦</span><span dir="rtl">الإسكندرية ترفع درجة الاستعداد لمواجهة النوات وتطهير شنايش الأمطار</span><span dir="rtl">الصحة: إرشادات لحماية المواطنين من تراجع جودة الهواء اليوم</span><span dir="rtl">الزمالك يفقد مدربه وثلاثة لاعبين قبل قمة بيراميدز في الدوري</span><span dir="rtl">شيرين جعفر فاضل.. الشهادات لا تُنطق أحدًا</span><span dir="rtl">الدولار يتراجع أمام الجنيه في منتصف تعاملات الخميس</span><span dir="rtl">الدقهلية: ضعف ضغط المياه ٦ ساعات اليوم في قرى بلقاس وطلخا ونبروه</span><span dir="rtl">المنيا: ٢٦٣ مخالفة تموينية في حملات على المخابز والأسواق</span><span dir="rtl">سوهاج: ٩٧ مشروع طرق ورفع كفاءة بـ٥١١ مليون جنيه خلال ٢٠٢٦</span><span dir="rtl">الإسكندرية ترفع درجة الاستعداد لمواجهة النوات وتطهير شنايش الأمطار</span><span dir="rtl">الصحة: إرشادات لحماية المواطنين من تراجع جودة الهواء اليوم</span><span dir="rtl">الزمالك يفقد مدربه وثلاثة لاعبين قبل قمة بيراميدز في الدوري</span><span dir="rtl">شيرين جعفر فاضل.. الشهادات لا تُنطق أحدًا</span></div></div></div></div>
   <nav class="main"><div class="wrap navrow">
     <button class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="drawer"><span class="bars">☰</span> الأقسام</button>
     <a class="navhome" href="/">الرئيسية</a>
@@ -294,7 +304,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
     <a href="https://t.me/share/url?url=https%3A%2F%2Fsada-algomhuriya.github.io%2Fnews%2F20261223-alaqsr-afttah-mhtat-rfa-srf-shy-bmrkz-altwd%2F&text=%D8%A7%D9%84%D8%A3%D9%82%D8%B5%D8%B1%3A%20%D8%A7%D9%81%D8%AA%D8%AA%D8%A7%D8%AD%20%D9%A5%20%D9%85%D8%AD%D8%B7%D8%A7%D8%AA%20%D8%B1%D9%81%D8%B9%20%D8%B5%D8%B1%D9%81%20%D8%B5%D8%AD%D9%8A%20%D8%A8%D9%85%D8%B1%D9%83%D8%B2%20%D8%A7%D9%84%D8%B7%D9%88%D8%AF" target="_blank" rel="noopener">تيليجرام</a>
     <a href="/gov/luxor/">المزيد عن الأقصر</a>
   </div>
-  <div class="related"><h2 class="sec-title">اقرأ أيضًا</h2><div class="grid"><div><a href="/news/20261224-aleskndrya-trfa-drja-alastadad-lmwajha-alnwat-wtthyr-shnaysh/"><div class="thumb"><img src="/assets/covers/20261224-aleskndrya-trfa-drja-alastadad-lmwajha-alnwat-wtthyr-shnaysh.jpg?v=be4ac6f6" alt="الإسكندرية ترفع درجة الاستعداد لمواجهة النوات وتطهير شنايش الأمطار" loading="lazy" width="600" height="338"></div><h3><a href="/news/20261224-aleskndrya-trfa-drja-alastadad-lmwajha-alnwat-wtthyr-shnaysh/">الإسكندرية ترفع درجة الاستعداد لمواجهة النوات وتطهير شنايش الأمطار</a></h3></a></div><div><a href="/news/20261224-swhaj-mshrwa-trq-wrfa-kfaa-b-mlywn-jnyh-khlal/"><div class="thumb"><img src="/assets/covers/20261224-swhaj-mshrwa-trq-wrfa-kfaa-b-mlywn-jnyh-khlal.jpg?v=2220bbd5" alt="سوهاج: ٩٧ مشروع طرق ورفع كفاءة بـ٥١١ مليون جنيه خلال ٢٠٢٦" loading="lazy" width="600" height="338"></div><h3><a href="/news/20261224-swhaj-mshrwa-trq-wrfa-kfaa-b-mlywn-jnyh-khlal/">سوهاج: ٩٧ مشروع طرق ورفع كفاءة بـ٥١١ مليون جنيه خلال ٢٠٢٦</a></h3></a></div><div><a href="/news/20261224-almnya-mkhalfa-tmwynya-fy-hmlat-ala-almkhabz-walaswaq/"><div class="thumb"><img src="/assets/covers/20261224-almnya-mkhalfa-tmwynya-fy-hmlat-ala-almkhabz-walaswaq.jpg?v=e6b7e611" alt="المنيا: ٢٦٣ مخالفة تموينية في حملات على المخابز والأسواق" loading="lazy" width="600" height="338"></div><h3><a href="/news/20261224-almnya-mkhalfa-tmwynya-fy-hmlat-ala-almkhabz-walaswaq/">المنيا: ٢٦٣ مخالفة تموينية في حملات على المخابز والأسواق</a></h3></a></div></div></div>
+  <div class="related"><h2 class="sec-title">اقرأ أيضًا</h2><div class="grid"><div><a href="/articles/20261224-shyryn-jafar-fadl-alshhadat-la-tntq-ahda/"><div class="thumb"><img src="/assets/covers/20261224-shyryn-jafar-fadl-alshhadat-la-tntq-ahda-card.jpg?v=80fcb735" alt="شيرين جعفر فاضل.. الشهادات لا تُنطق أحدًا" loading="lazy" width="600" height="338"></div><h3><a href="/articles/20261224-shyryn-jafar-fadl-alshhadat-la-tntq-ahda/">شيرين جعفر فاضل.. الشهادات لا تُنطق أحدًا</a></h3></a></div><div><a href="/news/20261224-aleskndrya-trfa-drja-alastadad-lmwajha-alnwat-wtthyr-shnaysh/"><div class="thumb"><img src="/assets/covers/20261224-aleskndrya-trfa-drja-alastadad-lmwajha-alnwat-wtthyr-shnaysh.jpg?v=be4ac6f6" alt="الإسكندرية ترفع درجة الاستعداد لمواجهة النوات وتطهير شنايش الأمطار" loading="lazy" width="600" height="338"></div><h3><a href="/news/20261224-aleskndrya-trfa-drja-alastadad-lmwajha-alnwat-wtthyr-shnaysh/">الإسكندرية ترفع درجة الاستعداد لمواجهة النوات وتطهير شنايش الأمطار</a></h3></a></div><div><a href="/news/20261224-swhaj-mshrwa-trq-wrfa-kfaa-b-mlywn-jnyh-khlal/"><div class="thumb"><img src="/assets/covers/20261224-swhaj-mshrwa-trq-wrfa-kfaa-b-mlywn-jnyh-khlal.jpg?v=2220bbd5" alt="سوهاج: ٩٧ مشروع طرق ورفع كفاءة بـ٥١١ مليون جنيه خلال ٢٠٢٦" loading="lazy" width="600" height="338"></div><h3><a href="/news/20261224-swhaj-mshrwa-trq-wrfa-kfaa-b-mlywn-jnyh-khlal/">سوهاج: ٩٧ مشروع طرق ورفع كفاءة بـ٥١١ مليون جنيه خلال ٢٠٢٦</a></h3></a></div></div></div>
 </div></main><footer class="site"><div class="wrap">
   <div class="cols3">
     <div>

@@ -202,6 +202,14 @@ figure.cover figcaption{font-size:12.5px;color:var(--muted);margin-top:8px}
 .share a:hover{border-color:var(--gold);color:var(--gold2)}
 .related{margin-top:44px;border-top:2px solid var(--gold);padding-top:22px}
 .related .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.artstrip{margin-top:38px;border-top:1px solid var(--line);padding-top:20px}
+.artgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.artcard{display:block}
+.artcard .thumb{aspect-ratio:16/9;overflow:hidden;border-radius:2px;background:var(--panel);border:1px solid var(--line);margin-bottom:10px}
+.artcard .thumb img{width:100%;height:100%;object-fit:cover}
+.artcard h3{font-size:16.5px;line-height:1.65;margin:0 0 6px;color:#fff;font-weight:700}
+.artcard:hover h3{color:var(--gold2)}
+.artcard .ameta{font-size:12.5px;color:var(--muted)}
 .related h3{font-size:16px;margin:0 0 8px;line-height:1.6;color:#fff}
 .related .thumb{aspect-ratio:16/9;overflow:hidden;border-radius:2px;background:var(--panel);margin-bottom:8px;border:1px solid var(--line)}
 .related .thumb img{width:100%;height:100%;object-fit:cover}
@@ -223,6 +231,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
   .hero{grid-template-columns:1fr}
   .cols{grid-template-columns:1fr}
   .related .grid{grid-template-columns:1fr 1fr}
+  .artgrid{grid-template-columns:1fr 1fr}
   .gov-index{grid-template-columns:repeat(2,1fr)}
   footer.site .cols3{grid-template-columns:1fr}
 }
@@ -240,6 +249,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
   .list h3{font-size:16px}
   .side-item{grid-template-columns:92px 1fr}
   .related .grid{grid-template-columns:1fr}
+  .artgrid{grid-template-columns:1fr}
   .article-body{font-size:17.5px;line-height:1.95}
 }
 </style>
@@ -255,7 +265,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
     <a class="brand-cover" href="/"><img src="/assets/cover-mobile.jpg" alt="صدى الجمهورية" width="780" height="270"></a>
     <div class="brand-side">أخبار المحافظات والأحداث المحلية<br>في جميع محافظات مصر</div>
   </div>
-  <div class="ticker"><div class="ticker-inner"><div class="ticker-label">عاجل</div><div class="ticker-view"><div class="ticker-track"><span dir="rtl">مدبولي يعلن مستهدفات البرنامج الوطني للتحول الاقتصادي حتى ٢٠٣٠</span><span dir="rtl">الدولار يتراجع أمام الجنيه في منتصف تعاملات الخميس</span><span dir="rtl">الدقهلية: ضعف ضغط المياه ٦ ساعات اليوم في قرى بلقاس وطلخا ونبروه</span><span dir="rtl">المنيا: ٢٦٣ مخالفة تموينية في حملات على المخابز والأسواق</span><span dir="rtl">سوهاج: ٩٧ مشروع طرق ورفع كفاءة بـ٥١١ مليون جنيه خلال ٢٠٢٦</span><span dir="rtl">الإسكندرية ترفع درجة الاستعداد لمواجهة النوات وتطهير شنايش الأمطار</span><span dir="rtl">الصحة: إرشادات لحماية المواطنين من تراجع جودة الهواء اليوم</span><span dir="rtl">الزمالك يفقد مدربه وثلاثة لاعبين قبل قمة بيراميدز في الدوري</span><span dir="rtl">مدبولي يعلن مستهدفات البرنامج الوطني للتحول الاقتصادي حتى ٢٠٣٠</span><span dir="rtl">الدولار يتراجع أمام الجنيه في منتصف تعاملات الخميس</span><span dir="rtl">الدقهلية: ضعف ضغط المياه ٦ ساعات اليوم في قرى بلقاس وطلخا ونبروه</span><span dir="rtl">المنيا: ٢٦٣ مخالفة تموينية في حملات على المخابز والأسواق</span><span dir="rtl">سوهاج: ٩٧ مشروع طرق ورفع كفاءة بـ٥١١ مليون جنيه خلال ٢٠٢٦</span><span dir="rtl">الإسكندرية ترفع درجة الاستعداد لمواجهة النوات وتطهير شنايش الأمطار</span><span dir="rtl">الصحة: إرشادات لحماية المواطنين من تراجع جودة الهواء اليوم</span><span dir="rtl">الزمالك يفقد مدربه وثلاثة لاعبين قبل قمة بيراميدز في الدوري</span></div></div></div></div>
+  <div class="ticker"><div class="ticker-inner"><div class="ticker-label">عاجل</div><div class="ticker-view"><div class="ticker-track"><span dir="rtl">الدولار يتراجع أمام الجنيه في منتصف تعاملات الخميس</span><span dir="rtl">الدقهلية: ضعف ضغط المياه ٦ ساعات اليوم في قرى بلقاس وطلخا ونبروه</span><span dir="rtl">المنيا: ٢٦٣ مخالفة تموينية في حملات على المخابز والأسواق</span><span dir="rtl">سوهاج: ٩٧ مشروع طرق ورفع كفاءة بـ٥١١ مليون جنيه خلال ٢٠٢٦</span><span dir="rtl">الإسكندرية ترفع درجة الاستعداد لمواجهة النوات وتطهير شنايش الأمطار</span><span dir="rtl">الصحة: إرشادات لحماية المواطنين من تراجع جودة الهواء اليوم</span><span dir="rtl">الزمالك يفقد مدربه وثلاثة لاعبين قبل قمة بيراميدز في الدوري</span><span dir="rtl">شيرين جعفر فاضل.. الشهادات لا تُنطق أحدًا</span><span dir="rtl">الدولار يتراجع أمام الجنيه في منتصف تعاملات الخميس</span><span dir="rtl">الدقهلية: ضعف ضغط المياه ٦ ساعات اليوم في قرى بلقاس وطلخا ونبروه</span><span dir="rtl">المنيا: ٢٦٣ مخالفة تموينية في حملات على المخابز والأسواق</span><span dir="rtl">سوهاج: ٩٧ مشروع طرق ورفع كفاءة بـ٥١١ مليون جنيه خلال ٢٠٢٦</span><span dir="rtl">الإسكندرية ترفع درجة الاستعداد لمواجهة النوات وتطهير شنايش الأمطار</span><span dir="rtl">الصحة: إرشادات لحماية المواطنين من تراجع جودة الهواء اليوم</span><span dir="rtl">الزمالك يفقد مدربه وثلاثة لاعبين قبل قمة بيراميدز في الدوري</span><span dir="rtl">شيرين جعفر فاضل.. الشهادات لا تُنطق أحدًا</span></div></div></div></div>
   <nav class="main"><div class="wrap navrow">
     <button class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="drawer"><span class="bars">☰</span> الأقسام</button>
     <a class="navhome on" href="/">الرئيسية</a>
@@ -443,6 +453,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
       <div class="panel"><h3>عن الموقع</h3><p style="margin:0;font-size:14px;color:var(--ink-2);line-height:1.9">صدى الجمهورية يتابع أخبار محافظات مصر يوميًا وينشرها مع مصادرها.</p></div>
     </aside>
   </div>
+  <section class="artstrip"><h2 class="sec-title">مقالات</h2><div class="artgrid"><a class="artcard" href="/articles/20261224-shyryn-jafar-fadl-alshhadat-la-tntq-ahda/"><div class="thumb"><img src="/assets/covers/20261224-shyryn-jafar-fadl-alshhadat-la-tntq-ahda-card.jpg?v=80fcb735" alt="شيرين جعفر فاضل.. الشهادات لا تُنطق أحدًا" loading="lazy" width="600" height="338"></div><h3>شيرين جعفر فاضل.. الشهادات لا تُنطق أحدًا</h3><div class="ameta">المقالات الصحفية · الخميس ٢٤ ديسمبر ٢٠٢٦ — ٤:٠٧ م</div></a><a class="artcard" href="/articles/20261222-shwqy-mydya-brwdkshn-khbra-ealamya-mtkhssa-fy-tghtya-alfaaly/"><div class="thumb"><img src="/assets/covers/20261222-shwqy-mydya-brwdkshn-khbra-ealamya-mtkhssa-fy-tghtya-alfaaly-2.jpg?v=a0d43d04" alt="شوقي ميديا برودكشن.. خبرة إعلامية متخصصة في تغطية الفعاليات الكبرى وصناعة المحتوى في مصر والشرق الأوسط" loading="lazy" width="600" height="338"></div><h3>شوقي ميديا برودكشن.. خبرة إعلامية متخصصة في تغطية الفعاليات الكبرى وصناعة المحتوى في مصر والشرق الأوسط</h3><div class="ameta">المقالات الصحفية · الثلاثاء ٢٢ ديسمبر ٢٠٢٦ — ٧:٥٦ م</div></a><a class="artcard" href="/articles/20261222-nha-alshadhly-thsd-almrkz-alawl-kafdl-wkyl-nyaba-fy-msabqa-q/"><div class="thumb"><img src="/assets/covers/20261222-nha-alshadhly-thsd-almrkz-alawl-kafdl-wkyl-nyaba-fy-msabqa-q.jpg?v=c86fce5b" alt="نهى الشاذلي تحصد المركز الأول كأفضل وكيل نيابة في مسابقة قضاة الأزهر" loading="lazy" width="600" height="338"></div><h3>نهى الشاذلي تحصد المركز الأول كأفضل وكيل نيابة في مسابقة قضاة الأزهر</h3><div class="ameta">المقالات الصحفية · الثلاثاء ٢٢ ديسمبر ٢٠٢٦ — ٣:٤٥ م</div></a></div></section>
 </div></main><footer class="site"><div class="wrap">
   <div class="cols3">
     <div>

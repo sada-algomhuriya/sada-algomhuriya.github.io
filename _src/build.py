@@ -262,6 +262,14 @@ figure.cover figcaption{font-size:12.5px;color:var(--muted);margin-top:8px}
 .share a:hover{border-color:var(--gold);color:var(--gold2)}
 .related{margin-top:44px;border-top:2px solid var(--gold);padding-top:22px}
 .related .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.artstrip{margin-top:38px;border-top:1px solid var(--line);padding-top:20px}
+.artgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.artcard{display:block}
+.artcard .thumb{aspect-ratio:16/9;overflow:hidden;border-radius:2px;background:var(--panel);border:1px solid var(--line);margin-bottom:10px}
+.artcard .thumb img{width:100%;height:100%;object-fit:cover}
+.artcard h3{font-size:16.5px;line-height:1.65;margin:0 0 6px;color:#fff;font-weight:700}
+.artcard:hover h3{color:var(--gold2)}
+.artcard .ameta{font-size:12.5px;color:var(--muted)}
 .related h3{font-size:16px;margin:0 0 8px;line-height:1.6;color:#fff}
 .related .thumb{aspect-ratio:16/9;overflow:hidden;border-radius:2px;background:var(--panel);margin-bottom:8px;border:1px solid var(--line)}
 .related .thumb img{width:100%;height:100%;object-fit:cover}
@@ -283,6 +291,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
   .hero{grid-template-columns:1fr}
   .cols{grid-template-columns:1fr}
   .related .grid{grid-template-columns:1fr 1fr}
+  .artgrid{grid-template-columns:1fr 1fr}
   .gov-index{grid-template-columns:repeat(2,1fr)}
   footer.site .cols3{grid-template-columns:1fr}
 }
@@ -300,6 +309,7 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
   .list h3{font-size:16px}
   .side-item{grid-template-columns:92px 1fr}
   .related .grid{grid-template-columns:1fr}
+  .artgrid{grid-template-columns:1fr}
   .article-body{font-size:17.5px;line-height:1.95}
 }
 """
@@ -540,7 +550,8 @@ def card_li(p, show_thumb=True):
 </li>"""
 
 def build_home(posts):
-    # المقالات بتبان في قسمها بس؛ مكانها في النشرة الصوتية/الفيديو
+    # المقالات ليها شريط صغير تحت الأخبار، مش في الليد
+    arts = [p for p in posts if p.get("kind") == "article"][:3]
     posts = [p for p in posts if p.get("kind") != "article"]
     if not posts:
         body = f"""<main><div class="wrap"><h1 class="sec-title">صدى الجمهورية</h1><p class="empty">لا توجد أخبار منشورة بعد.</p></div></main>"""
@@ -570,6 +581,21 @@ def build_home(posts):
     latest = "".join(card_li(p) for p in posts[:18])
     govchips = "".join(f'<a href="/gov/{s}/">{esc(n)}</a>' for n,s,_ in D.GOVERNORATES)
     cats = "".join(f'<li><a href="/section/{s}/">{esc(n)}</a><span>{ar_num(sum(1 for p in posts if p.get("section")==n))}</span></li>' for n,s in ALL_SECTIONS)
+    if arts:
+        parts = []
+        for x in arts:
+            parts.append(
+                '<a class="artcard" href="' + post_url(x) + '">'
+                '<div class="thumb"><img src="' + esc(card_of(x)) + '" alt="' + esc(x["title"]) +
+                '" loading="lazy" width="600" height="338"></div>'
+                '<h3>' + esc(x["title"]) + '</h3>'
+                '<div class="ameta">' + esc(x.get("section", "المقالات")) + ' · ' + fmt_ts(x) + '</div>'
+                '</a>'
+            )
+        artstrip = ('<section class="artstrip"><h2 class="sec-title">مقالات</h2>'
+                    '<div class="artgrid">' + "".join(parts) + '</div></section>')
+    else:
+        artstrip = ""
     body = f"""<main><div class="wrap">
   <div class="sitecover"><img src="/assets/cover-strip.jpg" alt="صدى الجمهورية — أخبار مصر والمحافظات" width="1600" height="400"></div>
   <div class="homeflow">
@@ -588,6 +614,7 @@ def build_home(posts):
       <div class="panel"><h3>عن الموقع</h3><p style="margin:0;font-size:14px;color:var(--ink-2);line-height:1.9">صدى الجمهورية يتابع أخبار محافظات مصر يوميًا وينشرها مع مصادرها.</p></div>
     </aside>
   </div>
+  {artstrip}
 </div></main>"""
     ld = {
         "@context":"https://schema.org","@type":"WebSite","name":D.SITE_NAME,
@@ -605,7 +632,7 @@ def build_article(p, posts):
     sec_slug = section_slug(sec_name)
     path = post_url(p)
     url = BASE + path
-    desc = p.get("dek") or plain(" ".join(p.get("body", []))[:200])
+    desc = p.get("meta_desc") or p.get("dek") or plain(" ".join(p.get("body", []))[:200])
     sources = p.get("sources") or []
     src_html = ""
     if sources:
@@ -626,6 +653,14 @@ def build_article(p, posts):
         f'<figure><img src="{esc(g)}" alt="{esc(p["title"])}" loading="lazy" width="1200" height="675"></figure>'
         for g in _gal) + "</div>") if _gal else ""
 
+    cw, ch = 1200, 675
+    try:
+        from PIL import Image as _Img
+        _cf = ROOT / (p.get("image") or "").lstrip("/")
+        if p.get("image") and _cf.exists():
+            cw, ch = _Img.open(_cf).size
+    except Exception:
+        pass
     body = f"""<main><div class="wrap">
   <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/gov/{gov_slug}/">{esc(gov_name)}</a> › <a href="/section/{sec_slug}/">{esc(sec_name)}</a></div>
   <article class="head">
@@ -634,7 +669,7 @@ def build_article(p, posts):
     {f'<p class="dek">{esc(p["dek"])}</p>' if p.get('dek') else ''}
     <div class="meta"><span>{ar_date(dt)}</span><span class="dot"></span><span>{ar_time(dt)}</span><span class="dot"></span><span>{esc(sec_name)}</span><span class="dot"></span><span>قراءة {ar_num(max(1, round(len(plain(' '.join(p.get('body',[]))).split())/200)))} دقيقة</span></div>
   </article>
-  {f'<figure class="cover"><img src="{esc(cover_of(p))}" alt="{esc(p["title"])}" width="1200" height="675"><figcaption>{esc(p["title"])} — صدى الجمهورية</figcaption></figure>' if cover_of(p) else ''}
+  {f'<figure class="cover"><img src="{esc(cover_of(p))}" alt="{esc(p["title"])}" width="{cw}" height="{ch}"><figcaption>{esc(p["title"])} — صدى الجمهورية</figcaption></figure>' if cover_of(p) else ''}
   <div class="article-body">{render_body(p.get('body', []))}</div>
   {gallery_html}
   {src_html}
@@ -899,7 +934,7 @@ def build_rss(posts):
         dt = parse_dt(p["date"])
         link = BASE + post_url(p)
         items += f"""<item><title>{esc(p['title'])}</title><link>{link}</link><guid isPermaLink="true">{link}</guid>
-<pubDate>{dt.strftime('%a, %d %b %Y %H:%M:%S %z')}</pubDate><description>{esc(p.get('dek') or plain(' '.join(p.get('body',[]))[:180]))}</description></item>"""
+<pubDate>{dt.strftime('%a, %d %b %Y %H:%M:%S %z')}</pubDate><description>{esc(p.get('meta_desc') or p.get('dek') or plain(' '.join(p.get('body',[]))[:180]))}</description></item>"""
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>{esc(D.SITE_NAME)}</title><link>{BASE}/</link>
 <description>{esc(D.SITE_DESC)}</description><language>ar</language>{items}</channel></rss>"""
