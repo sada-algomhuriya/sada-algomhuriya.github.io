@@ -178,6 +178,7 @@ def main():
     ap.add_argument("--intro", type=float, default=3.2)
     ap.add_argument("--outro", type=float, default=4.0)
     ap.add_argument("--slot", default="", help="morning/noon/evening/night — اسم النشرة على الكارت الافتتاحي")
+    ap.add_argument("--lead", default="", help="جزء من عنوان يتحط أول كارت (الخبر الأقرب للجمهور)")
     a = ap.parse_args()
 
     audio = Path(a.audio)
@@ -194,6 +195,10 @@ def main():
              and (cut is None or parse_dt(p["date"]).astimezone(tz) <= cut)][: a.top]
     if not posts:
         sys.exit("no posts for that date")
+    if a.lead:
+        idx = next((i for i, p in enumerate(posts) if a.lead in p["title"]), None)
+        if idx is not None:
+            posts.insert(0, posts.pop(idx))
 
     total_w = sum(weight(p) for p in posts)
     body = max(10.0, dur - a.intro - a.outro)
