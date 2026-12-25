@@ -1,5 +1,39 @@
 [
  {
+  "id": "20261225-nshra-almhafzat-aljmaa-dysmbr-bnda-mn-mhafza",
+  "slug": "20261225-nshra-almhafzat-aljmaa-dysmbr-bnda-mn-mhafza",
+  "title": "نشرة المحافظات — الجمعة ٢٥ ديسمبر: ٢٣ بندًا من ٢٣ محافظة",
+  "dek": "نشرة المحافظات من صدى الجمهورية — موجز أخبار الجمعة ٢٥ ديسمبر، ٢٣ بندًا من ٢٣ محافظة، مدة ٤ دقائق و٢١ ثانية، بصوت المذيع.",
+  "gallery": [],
+  "kind": "news",
+  "body": [
+   "نشرة المحافظات من صدى الجمهورية — موجز أخبار الجمعة ٢٥ ديسمبر، ٢٣ بندًا من ٢٣ محافظة، مدة ٤ دقائق و٢١ ثانية، بصوت المذيع.",
+   "بدأنا بأسوان وتوافد المعزين على سرادق العزاء الشعبي للفنان الراحل محمد منير أمام ديوان عام المحافظة، ثم القاهرة وتطوير واجهات شارع الأهرام، والجيزة وأعمال تبليط شوارع العمرانية، والإسكندرية وقداسات عيد الميلاد، وتتابع البنود محافظة بمحافظة حتى الوادي الجديد.",
+   "كل بند في النشرة خبر جديد نُشر اليوم الجمعة، بمصدره الموثق، ومن غير أرقام غير مؤكدة. والمحافظات التي لم تشهد أخبارًا جديدة اليوم لم تُضف إليها بنود.",
+   "النشرة متاحة صوتًا وفيديو مربعًا، وتجدون أرشيف النشرات كاملًا في صفحة الاستوديو.",
+   "::صوت /assets/bulletin/2026-12-25-2200.mp3",
+   "::فيديو /assets/bulletin/2026-12-25-2200.mp4",
+   "اللينك المباشر للصوت: https://sada-algomhuriya.github.io/assets/bulletin/2026-12-25-2200.mp3",
+   "اللينك المباشر للفيديو: https://sada-algomhuriya.github.io/assets/bulletin/2026-12-25-2200.mp4"
+  ],
+  "section": "النشرات",
+  "section_slug": "alnshrat",
+  "governorate": "مصر",
+  "governorates": [
+   "مصر"
+  ],
+  "date": "2026-12-25T22:00:00+02:00",
+  "sources": [
+   {
+    "title": "صدى الجمهورية",
+    "url": "https://sada-algomhuriya.github.io/assets/bulletin/2026-12-25-2200.mp3"
+   }
+  ],
+  "image": "/assets/covers/20261225-nshra-almhafzat-aljmaa-dysmbr-bnda-mn-mhafza.jpg",
+  "og_image": "/assets/og/20261225-nshra-almhafzat-aljmaa-dysmbr-bnda-mn-mhafza.jpg",
+  "author": "صدى الجمهورية"
+ },
+ {
   "id": "20261225-altqs-alsbt-ankhfad-ela-drjat-wshbwra-maya-walazma-balqahra",
   "slug": "20261225-altqs-alsbt-ankhfad-ela-drjat-wshbwra-maya-walazma-balqahra",
   "title": "الطقس السبت: انخفاض ٤ إلى ٦ درجات وشبورة مائية والعظمى ٢٤ بالقاهرة",

@@ -62,6 +62,19 @@ def render_body(paras):
         line = raw.strip()
         if not line:
             flush(); continue
+        if line.startswith("::"):
+            tag, _, src = line.partition(" ")
+            src = src.strip()
+            if tag == "::صوت" and src:
+                flush()
+                out.append('<audio controls preload="none" style="width:100%;margin:14px 0" src="' + esc(src) + '"></audio>')
+                out.append('<p class="media-dl"><a href="' + esc(src) + '" target="_blank" rel="noopener">تحميل ملف الصوت (mp3)</a></p>')
+                continue
+            if tag == "::فيديو" and src:
+                flush()
+                out.append('<video controls preload="none" playsinline style="width:100%;max-width:560px;display:block;margin:14px auto;background:#000;border-radius:6px" src="' + esc(src) + '"></video>')
+                out.append('<p class="media-dl"><a href="' + esc(src) + '" target="_blank" rel="noopener">تحميل الفيديو (mp4)</a></p>')
+                continue
         if line.startswith("- ") or line.startswith("* "):
             if mode != "ul": flush(); mode = "ul"
             buf.append(line[2:].strip()); continue
