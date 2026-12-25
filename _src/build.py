@@ -393,7 +393,7 @@ def head(title, desc, path, og_type="website", image=None, extra="", published=N
 
 def header(active=None):
     today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2)))
-    links = [("الرئيسية", "/"), ("استوديو الأخبار", "/studio/")] + [(n, f"/section/{s}/") for n, s in ALL_SECTIONS] + [("أخبار المحافظات", "/governorates/")]
+    links = [("الرئيسية", "/"), ("استوديو الأخبار", "/studio/"), ("أعمال صدى الجمهورية", "/works/")] + [(n, f"/section/{s}/") for n, s in ALL_SECTIONS] + [("أخبار المحافظات", "/governorates/")]
     parts = []
     for name, href in links:
         cls = ' class="on"' if href == active else ""
