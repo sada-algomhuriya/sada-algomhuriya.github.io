@@ -42,7 +42,7 @@ def ar_time(hm):
     h, m = int(hm[:2]), int(hm[2:])
     suffix = "صباحًا" if h < 12 else "ظهرًا" if h < 16 else "مساءً" if h < 21 else "ليلًا"
     h12 = h if 1 <= h <= 12 else (h - 12 if h > 12 else 12)
-    return f"{ar_n(h12)}:{ar_n(m):0>2} {suffix}"
+    return f"{ar_n(h12)}:{ar_n(f'{m:02d}')} {suffix}"
 
 
 def slot_name(hm):
