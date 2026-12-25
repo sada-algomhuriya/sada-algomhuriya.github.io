@@ -1,5 +1,89 @@
 [
  {
+  "id": "20261225-altqs-alsbt-ankhfad-ela-drjat-wshbwra-maya-walazma-balqahra",
+  "slug": "20261225-altqs-alsbt-ankhfad-ela-drjat-wshbwra-maya-walazma-balqahra",
+  "title": "الطقس السبت: انخفاض ٤ إلى ٦ درجات وشبورة مائية والعظمى ٢٤ بالقاهرة",
+  "dek": "تتوقع الهيئة العامة للأرصاد الجوية انخفاض درجات الحرارة غدًا السبت بواقع ٤ إلى ٦ درجات، مع تكوّن الشبورة المائية في مناطق متفرقة وظهور السحب المنخفضة على شمال البلاد.",
+  "gallery": [],
+  "kind": "news",
+  "body": [
+   "تتوقع الهيئة العامة للأرصاد الجوية انخفاض درجات الحرارة غدًا السبت بواقع ٤ إلى ٦ درجات، مع تكوّن الشبورة المائية في مناطق متفرقة وظهور السحب المنخفضة على شمال البلاد.",
+   "وتكون العظمى بالقاهرة الكبرى والوجه البحري ٢٤ درجة والصغرى ١٠، و١٨ و٩ على السواحل الشمالية، و٢٥ و١٠ بشمال الصعيد، و٣١ و١٦ بجنوب الصعيد، مع تحذير مديريات الزراعة للمزارعين من تأثير تقلبات الطقس على المحاصيل الشتوية."
+  ],
+  "section": "الطقس",
+  "section_slug": "altqs",
+  "governorate": "مصر",
+  "governorates": [
+   "مصر"
+  ],
+  "date": "2026-12-25T20:30:00+02:00",
+  "sources": [
+   {
+    "title": "المصري اليوم",
+    "url": "https://www.almasryalyoum.com/news/details/4447832"
+   }
+  ],
+  "image": "/assets/covers/20261225-altqs-alsbt-ankhfad-ela-drjat-wshbwra-maya-walazma-balqahra.jpg",
+  "og_image": "/assets/og/20261225-altqs-alsbt-ankhfad-ela-drjat-wshbwra-maya-walazma-balqahra.jpg",
+  "author": "صدى الجمهورية"
+ },
+ {
+  "id": "20261225-aswan-twafd-almazyn-ala-alaza-alshaby-lmhmd-mnyr-amam-dywan",
+  "slug": "20261225-aswan-twafd-almazyn-ala-alaza-alshaby-lmhmd-mnyr-amam-dywan",
+  "title": "أسوان: توافد المعزين على العزاء الشعبي لمحمد منير أمام ديوان المحافظة",
+  "dek": "بدأ مساء اليوم الجمعة توافد المعزين على سرادق العزاء الشعبي للفنان الراحل محمد منير، المقام أمام ديوان عام محافظة أسوان لتقديم واجب العزاء في ابن النوبة.",
+  "gallery": [],
+  "kind": "news",
+  "body": [
+   "بدأ مساء اليوم الجمعة توافد المعزين على سرادق العزاء الشعبي للفنان الراحل محمد منير، المقام أمام ديوان عام محافظة أسوان لتقديم واجب العزاء في ابن النوبة.",
+   "وشهد محيط ديوان عام المحافظة توافد عدد من أهالي أسوان ومحبي الفنان الراحل، بعد تجهيز السرادق وتحديد مسارات للدخول والخروج وأماكن لانتظار السيارات وأماكن مخصصة للسيدات وكبار السن وذوي الإعاقة."
+  ],
+  "section": "أخبار المحافظات",
+  "section_slug": "governorates-news",
+  "governorate": "أسوان",
+  "governorates": [
+   "أسوان"
+  ],
+  "date": "2026-12-25T19:49:00+02:00",
+  "sources": [
+   {
+    "title": "المصري اليوم",
+    "url": "https://www.almasryalyoum.com/news/details/4448431"
+   }
+  ],
+  "image": "/assets/covers/20261225-aswan-twafd-almazyn-ala-alaza-alshaby-lmhmd-mnyr-amam-dywan.jpg",
+  "og_image": "/assets/og/20261225-aswan-twafd-almazyn-ala-alaza-alshaby-lmhmd-mnyr-amam-dywan.jpg",
+  "author": "صدى الجمهورية"
+ },
+ {
+  "id": "20261225-amryka-elgha-rhla-wtakhyr-akthr-mn-bsbb-sw-altqs-ashya-ayd-a",
+  "slug": "20261225-amryka-elgha-rhla-wtakhyr-akthr-mn-bsbb-sw-altqs-ashya-ayd-a",
+  "title": "أمريكا: إلغاء ٥٦٣ رحلة وتأخير أكثر من ٤٤٠٠ بسبب سوء الطقس عشية عيد الميلاد",
+  "dek": "تسببت الأمطار الغزيرة والرياح القوية والعواصف الثلجية في اضطراب آلاف الرحلات الجوية بالولايات المتحدة عشية عيد الميلاد، بالتزامن مع استعداد ملايين الأمريكيين للسفر خلال موسم…",
+  "gallery": [],
+  "kind": "news",
+  "body": [
+   "تسببت الأمطار الغزيرة والرياح القوية والعواصف الثلجية في اضطراب آلاف الرحلات الجوية بالولايات المتحدة عشية عيد الميلاد، بالتزامن مع استعداد ملايين الأمريكيين للسفر خلال موسم العطلات.",
+   "وأظهرت بيانات موقع تتبع الرحلات الجوية «فلايت أوير» إلغاء ٥٦٣ رحلة على مستوى البلاد، وتأخير أكثر من ٤٤٠٠ رحلة أخرى، معظمها بسبب سوء الأحوال الجوية."
+  ],
+  "section": "الأخبار الدولية والعالمية",
+  "section_slug": "world",
+  "governorate": "مصر",
+  "governorates": [
+   "مصر"
+  ],
+  "date": "2026-12-25T18:57:00+02:00",
+  "sources": [
+   {
+    "title": "اليوم السابع",
+    "url": "https://www.youm7.com/story/2026/12/25/%D8%A5%D9%84%D8%BA%D8%A7%D8%A1-%D8%A2%D9%84%D8%A7%D9%81-%D8%A7%D9%84%D8%B1%D8%AD%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AC%D9%88%D9%8A%D8%A9-%D8%A8%D8%A7%D9%84%D9%88%D9%84%D8%A7%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%AA%D8%AD%D8%AF%D8%A9-%D8%B9%D8%B4%D9%8A%D8%A9-%D8%B9%D9%8A%D8%AF-%D8%A7%D9%84%D9%85%D9%8A%D9%84%D8%A7%D8%AF-%D8%A8%D8%B3%D8%A8%D8%A8/7668708"
+   }
+  ],
+  "image": "/assets/covers/20261225-amryka-elgha-rhla-wtakhyr-akthr-mn-bsbb-sw-altqs-ashya-ayd-a.jpg",
+  "og_image": "/assets/og/20261225-amryka-elgha-rhla-wtakhyr-akthr-mn-bsbb-sw-altqs-ashya-ayd-a.jpg",
+  "author": "صدى الجمهورية"
+ },
+ {
   "id": "20261225-kwm-ambw-rfa-kfaa-alenara-alaama-weaada-tthbyt-aamda-alkhrba",
   "slug": "20261225-kwm-ambw-rfa-kfaa-alenara-alaama-weaada-tthbyt-aamda-alkhrba",
   "title": "كوم أمبو: رفع كفاءة الإنارة العامة وإعادة تثبيت أعمدة الكهرباء بقرية الحرية",
@@ -25,6 +109,62 @@
   ],
   "image": "/assets/covers/20261225-kwm-ambw-rfa-kfaa-alenara-alaama-weaada-tthbyt-aamda-alkhrba.jpg",
   "og_image": "/assets/og/20261225-kwm-ambw-rfa-kfaa-alenara-alaama-weaada-tthbyt-aamda-alkhrba.jpg",
+  "author": "صدى الجمهورية"
+ },
+ {
+  "id": "20261225-alskk-alhdydya-tkthf-alfhs-walsyana-aldwrya-llshbka-lltakd-m",
+  "slug": "20261225-alskk-alhdydya-tkthf-alfhs-walsyana-aldwrya-llshbka-lltakd-m",
+  "title": "السكك الحديدية تكثف الفحص والصيانة الدورية للشبكة للتأكد من سلامتها",
+  "dek": "تواصل الأطقم الهندسية والفنية التابعة للهيئة القومية لسكك حديد مصر أعمال الفحص والمتابعة والصيانة الدورية لمختلف مكونات الشبكة، في إطار منظومة عمل مستمرة تستهدف التأكد من…",
+  "gallery": [],
+  "kind": "news",
+  "body": [
+   "تواصل الأطقم الهندسية والفنية التابعة للهيئة القومية لسكك حديد مصر أعمال الفحص والمتابعة والصيانة الدورية لمختلف مكونات الشبكة، في إطار منظومة عمل مستمرة تستهدف التأكد من سلامة البنية الأساسية.",
+   "وتهدف الأعمال إلى الحفاظ على أعلى معدلات الأمان والسلامة لحركة مسير القطارات على امتداد الشبكة، وفحص الخطوط وفق المعايير الهندسية المعتمدة، وذلك تنفيذًا لتوجيهات وزير النقل الفريق مهندس كامل الوزير."
+  ],
+  "section": "أخبار الوزارات",
+  "section_slug": "ministries",
+  "governorate": "مصر",
+  "governorates": [
+   "مصر"
+  ],
+  "date": "2026-12-25T18:17:00+02:00",
+  "sources": [
+   {
+    "title": "اليوم السابع",
+    "url": "https://www.youm7.com/story/2026/12/25/%C2%AB%D8%A7%D9%84%D8%B3%D9%83%D9%83-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF%D9%8A%D8%A9%C2%BB-%D8%AA%D9%83%D8%AB%D9%81-%D8%A7%D9%84%D9%81%D8%AD%D8%B5-%D9%88%D8%A7%D9%84%D8%B5%D9%8A%D8%A7%D9%86%D8%A9-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%B4%D8%A8%D9%83%D8%A9-%D9%84%D9%84%D8%AA%D8%A3%D9%83%D8%AF-%D9%85%D9%86-%D8%B3%D9%84%D8%A7%D9%85%D8%AA%D9%87%D8%A7/7668683"
+   }
+  ],
+  "image": "/assets/covers/20261225-alskk-alhdydya-tkthf-alfhs-walsyana-aldwrya-llshbka-lltakd-m.jpg",
+  "og_image": "/assets/og/20261225-alskk-alhdydya-tkthf-alfhs-walsyana-aldwrya-llshbka-lltakd-m.jpg",
+  "author": "صدى الجمهورية"
+ },
+ {
+  "id": "20261225-altmwyn-mwazna-aldam-mlyar-jnyh-fy-bzyada-an",
+  "slug": "20261225-altmwyn-mwazna-aldam-mlyar-jnyh-fy-bzyada-an",
+  "title": "التموين: موازنة الدعم ١٧٨ مليار جنيه في ٢٠٢٦/٢٠٢٧ بزيادة ٥٦٠٪ عن ٢٠١٤",
+  "dek": "أعلنت وزارة التموين والتجارة الداخلية، ضمن حصادها لعام ٢٠٢٦، أن موازنة الدعم خلال العام المالي ٢٠٢٦/٢٠٢٧ بلغت ١٧٨ مليار جنيه، مقسمة إلى ٣٦ مليار جنيه للدعم السلعي و١٤٢ مليار…",
+  "gallery": [],
+  "kind": "news",
+  "body": [
+   "أعلنت وزارة التموين والتجارة الداخلية، ضمن حصادها لعام ٢٠٢٦، أن موازنة الدعم خلال العام المالي ٢٠٢٦/٢٠٢٧ بلغت ١٧٨ مليار جنيه، مقسمة إلى ٣٦ مليار جنيه للدعم السلعي و١٤٢ مليار جنيه لدعم الخبز.",
+   "وأكدت الوزارة استمرار استدامة مظلة الحماية الاجتماعية وتطوير منظومة الدعم التمويني، وأن ملف وصول الدعم لمستحقيه وللأسر الأولى بالرعاية يأتي في مقدمة أولوياتها، مشيرة إلى أن الموازنة تمثل زيادة نسبتها ٥٦٠ في المائة عن عام ٢٠١٤."
+  ],
+  "section": "أخبار الوزارات",
+  "section_slug": "ministries",
+  "governorate": "مصر",
+  "governorates": [
+   "مصر"
+  ],
+  "date": "2026-12-25T17:44:00+02:00",
+  "sources": [
+   {
+    "title": "اليوم السابع",
+    "url": "https://www.youm7.com/story/2026/12/25/%D8%A7%D9%84%D8%AA%D9%85%D9%88%D9%8A%D9%86-178-%D9%85%D9%84%D9%8A%D8%A7%D8%B1-%D8%AC%D9%86%D9%8A%D9%87-%D9%85%D9%88%D8%A7%D8%B2%D9%86%D8%A9-%D8%A7%D9%84%D8%AF%D8%B9%D9%85-%D8%A8%D8%B2%D9%8A%D8%A7%D8%AF%D8%A9-560-%D8%B9%D9%86-2014/7666857"
+   }
+  ],
+  "image": "/assets/covers/20261225-altmwyn-mwazna-aldam-mlyar-jnyh-fy-bzyada-an.jpg",
+  "og_image": "/assets/og/20261225-altmwyn-mwazna-aldam-mlyar-jnyh-fy-bzyada-an.jpg",
   "author": "صدى الجمهورية"
  },
  {
