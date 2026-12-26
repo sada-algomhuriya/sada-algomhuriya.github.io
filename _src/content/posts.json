@@ -1,5 +1,39 @@
 [
  {
+  "id": "20261226-nshra-alsbh-alsbt-dysmbr-aswan-walaza-walbhara-waltqs",
+  "slug": "20261226-nshra-alsbh-alsbt-dysmbr-aswan-walaza-walbhara-waltqs",
+  "title": "نشرة الصبح — السبت ٢٦ ديسمبر: أسوان والعزاء والبحارة والطقس",
+  "dek": "نشرة الصبح من صدى الجمهورية — السبت ٢٦ ديسمبر، سبعة بنود في دقيقة وواحد وثلاثين ثانية، بصوت المذيع.",
+  "gallery": [],
+  "kind": "news",
+  "body": [
+   "نشرة الصبح من صدى الجمهورية — السبت ٢٦ ديسمبر، سبعة بنود في دقيقة وواحد وثلاثين ثانية، بصوت المذيع.",
+   "تبدأ النشرة بأسوان: إضاءة جبل أبو الهوا بصورة الفنان الراحل محمد منير، ثم وداع آلاف الأسوانيين له في عزاء شعبي أمام ديوان المحافظة، ومواعيد قطارات أسوان–القاهرة اليوم.",
+   "وتتابع النشرة: نجاح جهود الخارجية في إعادة البحارة المصريين من ناقلة النفط «أوليفيا ١» التي أصيبت بمسيرة في مياه الخليج العربي، وإدانة مصر للاعتداءات التي استهدفت الكويت بطائرات مسيرة، وانطلاق امتحانات القرآن للصفوف الثالث والرابع والخامس الابتدائي بالأزهر، وأخيرًا حالة الطقس اليوم.",
+   "كل بند بمصدره الموثق، والصوت والفيديو متاحان في هذه الصفحة.",
+   "::صوت /assets/bulletin/2026-12-26-0700.mp3",
+   "::فيديو /assets/bulletin/2026-12-26-0700.mp4",
+   "اللينك المباشر للصوت: https://sada-algomhuriya.github.io/assets/bulletin/2026-12-26-0700.mp3",
+   "اللينك المباشر للفيديو: https://sada-algomhuriya.github.io/assets/bulletin/2026-12-26-0700.mp4"
+  ],
+  "section": "النشرات",
+  "section_slug": "alnshrat",
+  "governorate": "مصر",
+  "governorates": [
+   "مصر"
+  ],
+  "date": "2026-12-26T07:00:00+02:00",
+  "sources": [
+   {
+    "title": "صدى الجمهورية",
+    "url": "https://sada-algomhuriya.github.io/assets/bulletin/2026-12-26-0700.mp3"
+   }
+  ],
+  "image": "/assets/covers/20261226-nshra-alsbh-alsbt-dysmbr-aswan-walaza-walbhara-waltqs.jpg",
+  "og_image": "/assets/og/20261226-nshra-alsbh-alsbt-dysmbr-aswan-walaza-walbhara-waltqs.jpg",
+  "author": "صدى الجمهورية"
+ },
+ {
   "id": "20261226-alazhr-antlaq-amthanat-alqraan-llsfwf-althalth-walraba-walkh",
   "slug": "20261226-alazhr-antlaq-amthanat-alqraan-llsfwf-althalth-walraba-walkh",
   "title": "الأزهر: انطلاق امتحانات القرآن للصفوف الثالث والرابع والخامس الابتدائي",
