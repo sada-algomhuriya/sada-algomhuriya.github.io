@@ -62,5 +62,9 @@
  {
   "name": "النشرات",
   "slug": "alnshrat"
+ },
+ {
+  "name": "مقالات",
+  "slug": "mqalat"
  }
 ]

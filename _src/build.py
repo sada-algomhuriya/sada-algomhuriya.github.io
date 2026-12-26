@@ -253,6 +253,7 @@ main{padding:28px 0 44px}
 article.head{padding-bottom:8px}
 article.head h1{font-family:"Tajawal","Cairo",sans-serif;font-size:clamp(26px,3.4vw,42px);line-height:1.36;margin:10px 0 8px;font-weight:800;color:#fff}
 article.head .dek{font-size:19px;color:#c9c9cf;margin:0 0 14px;line-height:1.8}
+article.head .byline{color:var(--gold2);font-weight:700;font-size:16.5px}
 .crumbs{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:2px}
 .crumbs a{color:var(--gold)}
 figure.cover{margin:14px 0 22px;background:var(--panel);border:1px solid var(--line);border-radius:2px;text-align:center;padding:10px 0}
@@ -680,7 +681,7 @@ def build_article(p, posts):
     <div style="margin-top:14px">{gov_chips(p)}</div>
     <h1>{esc(p['title'])}</h1>
     {f'<p class="dek">{esc(p["dek"])}</p>' if p.get('dek') else ''}
-    <div class="meta"><span>{ar_date(dt)}</span><span class="dot"></span><span>{ar_time(dt)}</span><span class="dot"></span><span>{esc(sec_name)}</span><span class="dot"></span><span>قراءة {ar_num(max(1, round(len(plain(' '.join(p.get('body',[]))).split())/200)))} دقيقة</span></div>
+    <div class="meta">{f'<span class="byline">{esc(p["byline"])}</span><span class="dot"></span>' if p.get('byline') else ''}<span>{ar_date(dt)}</span><span class="dot"></span><span>{ar_time(dt)}</span><span class="dot"></span><span>{esc(sec_name)}</span><span class="dot"></span><span>قراءة {ar_num(max(1, round(len(plain(' '.join(p.get('body',[]))).split())/200)))} دقيقة</span></div>
   </article>
   {f'<figure class="cover"><img src="{esc(cover_of(p))}" alt="{esc(p["title"])}" width="{cw}" height="{ch}"><figcaption>{esc(p["title"])} — صدى الجمهورية</figcaption></figure>' if cover_of(p) else ''}
   <div class="article-body">{render_body(p.get('body', []))}</div>
@@ -708,12 +709,16 @@ def build_article(p, posts):
         "publisher":{"@type":"Organization","name":D.SITE_NAME,"url":BASE+"/",
                      "logo":{"@type":"ImageObject","url":BASE+"/assets/logo.png","width":512,"height":512}}
     }
+    if p.get("byline"):
+        ld["author"] = {"@type":"Person","name":p["byline"]}
     crumb = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":"الرئيسية","item":BASE+"/"},
         {"@type":"ListItem","position":2,"name":gov_name,"item":f"{BASE}/gov/{gov_slug}/"},
         {"@type":"ListItem","position":3,"name":p["title"],"item":url}]}
     extra = ('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>'
              + '<script type="application/ld+json">' + json.dumps(crumb, ensure_ascii=False) + '</script>')
+    if p.get("readable"):
+        extra += '<style>.article-body{font-size:21.5px;line-height:2.15;color:#f2f2f4}.article-body p{margin:0 0 24px}article.head h1{font-size:clamp(30px,4vw,46px);line-height:1.3}article.head .dek{font-size:22px;color:#dcdce0;line-height:1.7;margin-bottom:12px}figure.cover{margin:18px 0 26px}@media(max-width:620px){.article-body{font-size:20px;line-height:2.1}article.head .dek{font-size:19.5px}article.head h1{font-size:29px}}</style>'
     page(path, f"{p['title']} — {D.SITE_NAME}", desc[:160], body, og_type="article",
          image=og_of(p), extra=extra, published=dt.isoformat(), section=sec_name)
     if p.get("kind") == "article":
