@@ -331,6 +331,9 @@ footer .bottom{border-top:1px solid #222226;margin-top:28px;padding-top:16px;fon
 ALL_SECTIONS = []
 TICKER_HTML = ""
 
+# أقسام قديمة اتدمجت: الرابط القديم يفضل يشتغل كتحويل بدل ٤٠٤
+RETIRED_SECTIONS = {"opinion": ("mqalat", "المقالات الصحفية")}
+
 def set_sections(posts):
     global ALL_SECTIONS
     seen = list(D.SECTIONS)
@@ -1002,6 +1005,17 @@ def main():
         build_gov(g, posts)
     for s in ALL_SECTIONS:
         build_section(s, posts)
+    live = {s for _, s in ALL_SECTIONS}
+    for old, (new, name) in RETIRED_SECTIONS.items():
+        if old in live:
+            continue
+        write(f"/section/{old}/",
+              '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+              f'<link rel="canonical" href="{BASE}/section/{new}/">'
+              f'<meta http-equiv="refresh" content="0;url=/section/{new}/">'
+              f'<meta name="robots" content="noindex,follow">'
+              f'<title>{esc(name)} — {esc(D.SITE_NAME)}</title></head><body>'
+              f'<p><a href="/section/{new}/">انتقل إلى قسم مقالات</a></p></body></html>')
     build_gov_index(posts)
     build_studio(posts)
     build_about()
