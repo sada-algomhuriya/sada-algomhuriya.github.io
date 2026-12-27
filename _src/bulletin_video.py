@@ -41,6 +41,23 @@ def ard(t):
     return str(t).translate(AR_DIGITS)
 
 
+ORD_AR = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"]
+NUM_AR = ["", "واحد", "اثنين", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة"]
+
+
+def counter_label(idx, total):
+    """عدّاد بالكلام: «الثاني من خمسة» — لأن الرقم ٥ بالهندي بيتقري صفر في الخط ده."""
+    try:
+        i, t = int(idx), int(total)
+    except Exception:
+        return ""
+    if i <= 0 or t <= 0:
+        return ""
+    a = ORD_AR[i] if 0 < i < len(ORD_AR) else str(i)
+    b = NUM_AR[t] if 0 < t < len(NUM_AR) else str(t)
+    return f"{a} من {b}"
+
+
 def font(size, weight="Bold"):
     f = ImageFont.truetype(str(FONT_PATH), size)
     try:
@@ -147,7 +164,9 @@ def card_item(bg, post, when, idx, total):
 
     d.line([(70, H - 170), (W - 70, H - 170)], fill=(40, 40, 46), width=2)
     rtl(d, (W - 70, H - 150), SITE, font(30), GOLD2)
-    d.text((70, H - 150), ard(f"{idx}/{total}"), font=font(30), fill=MUTED, anchor="la")
+    lbl = counter_label(idx, total)
+    if lbl:
+        rtl(d, (70, H - 150), lbl, font(30), MUTED, anchor="la")
     return img
 
 
