@@ -234,9 +234,12 @@ def main():
     # never shorter than the voice (with -shortest a short video would clip the tail).
     bar_total = max(1, int(math.ceil(sum(s[1] for s in segs) * FPS)))
     acc = 0.0
-    for img, sdur in segs:
+    for seg_i, (img, sdur) in enumerate(segs):
         acc += sdur
-        target = min(bar_total, int(round(acc * FPS)))
+        # The last segment must land exactly on the ceil'd frame budget, otherwise
+        # rounding the final boundary can leave the video a frame short of the audio.
+        is_last = seg_i == len(segs) - 1
+        target = bar_total if is_last else min(bar_total, int(round(acc * FPS)))
         frames = max(1, target - n)
         for k in range(frames):
             fr = img.copy()
