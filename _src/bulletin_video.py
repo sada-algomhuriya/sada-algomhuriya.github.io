@@ -10,6 +10,7 @@ Card durations follow the spoken weight of each item so the picture tracks the v
 import argparse
 import datetime
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -229,9 +230,14 @@ def main():
 
     tmp = Path(tempfile.mkdtemp(prefix="bdvideo-"))
     n = 0
-    bar_total = int(sum(s[1] for s in segs) * FPS)
+    # Frame budget comes from the real audio length, rounded UP so the picture is
+    # never shorter than the voice (with -shortest a short video would clip the tail).
+    bar_total = max(1, int(math.ceil(sum(s[1] for s in segs) * FPS)))
+    acc = 0.0
     for img, sdur in segs:
-        frames = max(1, int(round(sdur * FPS)))
+        acc += sdur
+        target = min(bar_total, int(round(acc * FPS)))
+        frames = max(1, target - n)
         for k in range(frames):
             fr = img.copy()
             d = ImageDraw.Draw(fr)
