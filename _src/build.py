@@ -668,9 +668,18 @@ def build_article(p, posts):
     fb_url = "https://www.facebook.com/sharer/sharer.php?u=" + enc
     wa_url = "https://wa.me/?text=" + quote(p["title"] + " " + url, safe="")
     _gal = p.get("gallery") or []
-    gallery_html = ('<div class="gallery">' + "".join(
-        f'<figure><img src="{esc(g)}" alt="{esc(p["title"])}" loading="lazy" width="1200" height="675"></figure>'
-        for g in _gal) + "</div>") if _gal else ""
+    _gparts = []
+    for g in _gal:
+        gw, gh = 1200, 675
+        try:
+            from PIL import Image as _GImg
+            _gf = ROOT / g.lstrip("/")
+            if _gf.exists():
+                gw, gh = _GImg.open(_gf).size
+        except Exception:
+            pass
+        _gparts.append(f'<figure><img src="{esc(g)}" alt="{esc(p["title"])}" loading="lazy" width="{gw}" height="{gh}"></figure>')
+    gallery_html = ('<div class="gallery">' + "".join(_gparts) + "</div>") if _gparts else ""
 
     cw, ch = 1200, 675
     try:

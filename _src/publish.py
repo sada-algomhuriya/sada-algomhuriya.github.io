@@ -146,10 +146,14 @@ def main():
     title_ar = a.title.strip()
     if not a.keep_digits:
         title_ar = to_ar_digits(title_ar)
+    is_bulletin = section == "النشرات"
     if a.image:
-        # صورة المُحرِّر كما هي: تُعرض كاملة داخل إطار عريض بدل قصّها
+        # صورة المُحرِّر كما هي: للموجزات كارت مربع بعرض كامل، ولغيرها داخل إطار عريض
         img_rel = f"/assets/covers/{slug}.jpg"
-        covers.frame_poster(ROOT / img_rel.lstrip("/"), a.image, 1200, 675)
+        if is_bulletin:
+            covers.save_plain(ROOT / img_rel.lstrip("/"), a.image, 1080, 1080)
+        else:
+            covers.frame_poster(ROOT / img_rel.lstrip("/"), a.image, 1200, 675)
         og_rel = f"/assets/og/{slug}.jpg"
         covers.frame_poster(ROOT / og_rel.lstrip("/"), a.image, 1200, 630)
     else:
@@ -163,7 +167,10 @@ def main():
     gal_rel = []
     for gi, gp in enumerate(a.gallery, start=2):
         rel = f"/assets/covers/{slug}-{gi}.jpg"
-        covers.frame_poster(ROOT / rel.lstrip("/"), gp, 1200, 675)
+        if is_bulletin:
+            covers.save_plain(ROOT / rel.lstrip("/"), gp, 1080, 1080)
+        else:
+            covers.frame_poster(ROOT / rel.lstrip("/"), gp, 1200, 675)
         gal_rel.append(rel)
     post = {
         "id": slug, "slug": slug, "title": title_ar, "dek": dek,

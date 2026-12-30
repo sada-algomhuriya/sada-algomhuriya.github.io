@@ -220,6 +220,16 @@ if __name__ == "__main__":
     print(make_cover(a.out, a.title, a.gov, a.section, a.date))
 
 
+def save_plain(out_path, src_path, w=1080, h=1080):
+    """Save a supplied image as-is (no frame, no crop) as a JPEG, for square bulletin cards."""
+    im = Image.open(src_path).convert("RGB")
+    if (im.width, im.height) != (w, h):
+        im = im.resize((w, h), Image.LANCZOS)
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    im.save(out_path, "JPEG", quality=92, optimize=True, progressive=True)
+    return out_path
+
+
 def frame_poster(out_path, src_path, w=1200, h=675):
     """Place a supplied poster whole in a wide frame: blurred, darkened sides, gold hairline."""
     from PIL import ImageFilter
