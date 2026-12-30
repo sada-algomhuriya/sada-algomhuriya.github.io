@@ -65,6 +65,8 @@ def render_body(paras):
         if line.startswith("::"):
             tag, _, src = line.partition(" ")
             src = src.strip()
+            if tag in ("::صوت", "::فيديو"):
+                flush(); continue
             if tag == "::صوت" and src:
                 flush()
                 out.append('<audio controls preload="none" style="width:100%;margin:14px 0" src="' + esc(src) + '"></audio>')
@@ -617,7 +619,7 @@ def build_home(posts):
   <div class="sitecover"><img src="/assets/cover-strip.jpg" alt="صدى الجمهورية — أخبار مصر والمحافظات" width="1600" height="400"></div>
   <div class="homeflow">
   {hero}
-  <a class="studiobanner" href="/studio/"><span class="sbi">▶</span><span class="sbt"><b>استوديو صدى الجمهورية</b><span>{esc(BULLETIN_BANNER)}</span></span></a>
+  <a class="studiobanner" href="/studio/"><span class="sbi">▦</span><span class="sbt"><b>موجزات صدى الجمهورية</b><span>{esc(BULLETIN_BANNER)}</span></span></a>
   </div>
   <div class="cols">
     <section>
@@ -833,92 +835,58 @@ def bulletin_title(b, tz):
     return f"{SLOT_LABELS.get(b.get('slot') or slot_of(dt), 'نشرة')} — {ar_date(dt)}"
 
 
-BULLETIN_BANNER = "نشرة صدى الجمهورية بالصوت — عناوين الأخبار بصوت المذيع"
+BULLETIN_BANNER = "موجزات الأخبار — صورة الخبر الأول ولينك الخبر"
 
 
-def set_bulletin_banner():
+def bulletin_posts(posts):
+    bs = [x for x in posts if x.get("section") == "النشرات" or x.get("section_slug") == "alnshrat"]
+    bs.sort(key=lambda x: parse_dt(x["date"]), reverse=True)
+    return bs
+
+
+def set_bulletin_banner(posts):
     global BULLETIN_BANNER
     tz = datetime.timezone(datetime.timedelta(hours=2))
-    today = datetime.datetime.now(tz).date().isoformat()
-    bds = load_bulletins()
-    if not bds:
+    now = datetime.datetime.now(tz)
+    bs = bulletin_posts(posts)
+    if not bs:
+        BULLETIN_BANNER = "موجزات الأخبار — صورة الخبر الأول ولينك الخبر"
         return
-    cur = bds[0]
-    if cur.get("date") == today:
-        dt = bulletin_at(cur, tz)
-        BULLETIN_BANNER = f"نشرة صدى الجمهورية جاهزة — آخر تحديث {ar_time(dt)} — اضغط للاستماع"
+    cur = bs[0]
+    dt = parse_dt(cur["date"]).astimezone(tz)
+    label = SLOT_LABELS.get(slot_of(dt), "موجز")
+    ttl = cur["title"]
+    if len(ttl) > 78:
+        ttl = ttl[:76].rstrip() + "…"
+    if dt.date() == now.date():
+        BULLETIN_BANNER = f"{label} {ar_time(dt)} — {ttl}"
     else:
-        BULLETIN_BANNER = "النشرة قيد الإعداد — اسمع آخر نشرة من الأرشيف"
+        BULLETIN_BANNER = f"آخر موجز: {label} {ar_date(dt)} — اضغط لكل الموجزات"
 
 
 def build_studio(posts):
     tz = datetime.timezone(datetime.timedelta(hours=2))
-    now = datetime.datetime.now(tz)
-    today_iso = now.date().isoformat()
-    bds = load_bulletins()
-    todays = [b for b in bds if b.get("date") == today_iso]
-    cur = bds[0] if bds else None
-    heads = [p for p in posts if parse_dt(p["date"]).astimezone(tz).date() == now.date()]
-    if not heads:
-        heads = posts[:8]
-    hl = "".join(f'<li><a href="{post_url(p)}">{esc(p["title"])}</a></li>' for p in heads[:8])
-    if not hl:
-        hl = '<li><span class="empty">لا توجد عناوين منشورة اليوم بعد.</span></li>'
-
-    arch = ""
-    for b in bds[:24]:
-        dt = bulletin_at(b, tz)
-        dur = f'<span class="dur">{esc(b["duration"])}</span>' if b.get("duration") else ""
-        arch += (f'<li><a href="/studio/?d={esc(b["date"])}&amp;t={esc(dt.strftime("%H%M"))}">'
-                 f'<span>{esc(bulletin_title(b, tz))} · {ar_time(dt)}</span>{dur}</a></li>')
-    if not arch:
-        arch = '<li><span class="empty">لم تُسجَّل نشرة بعد. أول نشرة تظهر هنا بعد نشرها.</span></li>'
-
-    nxt = {"morning": "٧:٠٠ صباحًا", "noon": "١:٠٠ ظهرًا",
-           "evening": "٦:٠٠ مساءً", "night": "١٠:٠٠ مساءً"}[slot_of(now)]
-    if cur is not None and cur.get("date") == today_iso:
-        dt = bulletin_at(cur, tz)
-        state = f"نشرة صدى الجمهورية جاهزة — آخر تحديث {ar_time(dt)}. اضغط للتشغيل."
-        src = "/assets/bulletin/" + cur["file"]
-        disabled = ""
-        btn_class = ""
-        btn_text = "▶ تشغيل النشرة"
-        cur_label = bulletin_title(cur, tz)
-    elif cur is not None:
-        dt = bulletin_at(cur, tz)
-        state = f"النشرة الجاية {nxt} بتوقيت القاهرة. أحدث نشرة متاحة: {bulletin_title(cur, tz)} — {ar_time(dt)}."
-        src = "/assets/bulletin/" + cur["file"]
-        disabled = ""
-        btn_class = ""
-        btn_text = "▶ تشغيل أحدث نشرة"
-        cur_label = bulletin_title(cur, tz)
-    else:
-        state = "النشرة بتتسجل مع كل دفعة أخبار — ٧:٠٠ صباحًا، ١:٠٠ ظهرًا، ٦:٠٠ مساءً، ١٠:٠٠ مساءً بتوقيت القاهرة، وتظهر هنا فور جاهزيتها."
-        src = ""
-        disabled = "disabled"
-        btn_class = "pending"
-        btn_text = "النشرة قيد الإعداد"
-        cur_label = f"نشرة صدى الجمهورية — {ar_date(now)}"
-
-    vid_src = "/assets/bulletin/" + cur["video"] if (cur and cur.get("video")) else ""
-    data = json.dumps([{"date": b.get("date"), "file": b.get("file"),
-                        "video": b.get("video") or "",
-                        "time": bulletin_at(b, tz).strftime("%H%M"),
-                        "label": bulletin_title(b, tz)} for b in bds], ensure_ascii=False)
+    bs = bulletin_posts(posts)
+    cards = ""
+    for x in bs[:60]:
+        dt = parse_dt(x["date"]).astimezone(tz)
+        label = SLOT_LABELS.get(slot_of(dt), "موجز")
+        img = x.get("image") or x.get("og_image") or ""
+        n = len(x.get("gallery") or []) + (1 if img else 0)
+        thumb = (f'<div class="bd-thumb"><img src="{esc(asset_url(img))}" alt="{esc(x["title"])}" '
+                 f'loading="lazy" width="1200" height="675"></div>') if img else ""
+        cards += (f'<a class="bd-card" href="{post_url(x)}">{thumb}'
+                  f'<div class="bd-body"><div class="bd-meta">'
+                  f'<span class="bd-slot">{esc(label)}</span>'
+                  f'<span class="bd-date">{esc(ar_date(dt))} · {esc(ar_time(dt))}</span></div>'
+                  f'<h2 class="bd-title">{esc(x["title"])}</h2>'
+                  f'<span class="bd-cta">{(ar_num(n) + " صور من الموجز ←") if n > 1 else "افتح الموجز ←"}</span></div></a>')
+    if not cards:
+        cards = '<p class="bd-empty">أول موجز يظهر هنا فور نشره.</p>'
     tpl = (CONTENT.parent.parent / "studio_template.html").read_text(encoding="utf-8")
-    body = (tpl.replace("%%CUR_SRC%%", esc(src))
-              .replace("%%CUR_LABEL%%", esc(cur_label))
-              .replace("%%STATE%%", esc(state))
-              .replace("%%BTN_DISABLED%%", disabled)
-              .replace("%%BTN_CLASS%%", btn_class)
-              .replace("%%BTN_TEXT%%", esc(btn_text))
-              .replace("%%HEADLINES%%", hl)
-              .replace("%%ARCHIVE%%", arch)
-              .replace("%%VIDEO_SRC%%", esc(vid_src))
-              .replace("%%VIDEO_HIDDEN%%", "" if vid_src else 'style="display:none"')
-              .replace("%%BD_JSON%%", data))
-    page("/studio/", f"استوديو صدى الجمهورية — نشرة اليوم | {D.SITE_NAME}",
-         "استوديو صدى الجمهورية: نشرة الأخبار بالصوت، تتجدد مع كل دفعة أخبار، مع عناوين اليوم وأرشيف النشرات.",
+    body = tpl.replace("%%CARDS%%", cards).replace("%%COUNT%%", ar_num(len(bs)))
+    page("/studio/", f"موجزات صدى الجمهورية — صور الموجزات اليومية | {D.SITE_NAME}",
+         "موجزات صدى الجمهورية: كل موجز في صورة واحدة تحمل عنوان الخبر الأول، والضغط على الموجز يفتح الخبر بصور بنوده.",
          body, active="/studio/")
 
 
@@ -997,7 +965,7 @@ def main():
             p["governorate"] = "مصر"
     set_sections(posts)
     build_ticker(posts)
-    set_bulletin_banner()
+    set_bulletin_banner(posts)
     build_home(posts)
     for p in posts:
         build_article(p, posts)

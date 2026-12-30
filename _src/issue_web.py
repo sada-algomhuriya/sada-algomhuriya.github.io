@@ -52,7 +52,7 @@ def write_web(posts, by_sec, when, issue_no, script, ds, ar_n, ar_date, ad, edit
         f'{rows}'
         '<div style="background:#121214;border:1px solid #2b2b30;border-radius:4px;padding:18px;margin:26px 0">'
         '<h2 style="margin:0 0 10px;font-size:22px;color:#c9a227">استوديو صدى الجمهورية</h2>'
-        '<p style="margin:0 0 12px">نشرة الصبح بالصوت — نص النشرة كامل في العدد، والصوت والفيديو على صفحة الاستوديو.</p>'
+        '<p style="margin:0 0 12px">موجز الصبح — كل بند بصورته ولينك خبره في العدد، وكل الموجزات على صفحة الموجزات.</p>'
         '<a href="/studio/" style="color:#e6c568;font-weight:700">اسمع النشرة وشوف الفيديو ←</a></div>'
         '<p style="color:#a0a0a8;font-size:14px">كل خبر في هذا العدد منشور على الموقع بمصدره وتاريخه.</p>'
         '</div>'

@@ -172,7 +172,7 @@ def build():
     else:
         parts.append('<p class="empty">لسه مفيش أعداد قديمة. كل عدد جديد بيظهر هنا لوحده.</p>')
 
-    parts.append('<h2 class="sec">النشرات <span>بالصوت والفيديو</span></h2>')
+    parts.append('<h2 class="sec">النشرات <span>بالصور</span></h2>')
     if bul:
         parts.extend(card_bulletin(b) for b in bul[:8])
     else:
